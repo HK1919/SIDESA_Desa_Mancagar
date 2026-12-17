@@ -6,15 +6,13 @@ use App\Models\KepalaDesa;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
+use App\Services\SuratDocumentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class KepaladesaControler extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    public function index(Request $request, SuratDocumentService $docService)
     {
         $surat_ktm = Surat::where('is_read', false)->count();
         $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
@@ -24,13 +22,18 @@ class KepaladesaControler extends Controller
         $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
         $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $kepaladesa = KepalaDesa::all();
+        $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.index', compact('kepaladesa', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('kepaladesa.index', compact(
+            'kepaladesa',
+            'surat_ktm',
+            'surat_ku',
+            'surat_domisili',
+            'notifications',
+            'defaultStempelUrl'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $surat_ktm = Surat::where('is_read', false)->count();
@@ -40,41 +43,49 @@ class KepaladesaControler extends Controller
         $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
         $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
         $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
+        $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('kepaladesa.create', compact(
+            'surat_ktm',
+            'surat_ku',
+            'surat_domisili',
+            'notifications',
+            'defaultStempelUrl'
+        ));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $id = $request->get('id');
+        $request->validate([
+            'nama_ttd' => 'required|string|max:160',
+            'ttd' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'stempel' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+        ]);
+
         $kepaladesa = new KepalaDesa();
-        $kepaladesa->id = $id;
+        if ($request->filled('id')) {
+            $kepaladesa->id = $request->get('id');
+        }
         $kepaladesa->nama_ttd = $request->get('nama_ttd');
 
-        if ($request->file('ttd')) {
-            $file = $request->file('ttd')->store('gambar', 'public');
-            $kepaladesa->ttd = $file;
+        if ($request->hasFile('ttd')) {
+            $kepaladesa->ttd = $request->file('ttd')->store('gambar', 'public');
+        }
+
+        if ($request->hasFile('stempel')) {
+            $kepaladesa->stempel = $request->file('stempel')->store('gambar', 'public');
         }
 
         $kepaladesa->save();
 
-        return redirect()->route('kepaladesaindex');
+        return redirect()->route('kepaladesaindex')->with('success', 'Data tanda tangan dan stempel Kepala Desa berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $surat_ktm = Surat::where('is_read', false)->count();
@@ -85,43 +96,67 @@ class KepaladesaControler extends Controller
         $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
         $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $kepaladesa = KepalaDesa::findOrFail($id);
+        $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.edit', compact('kepaladesa', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
-
+        return view('kepaladesa.edit', compact(
+            'kepaladesa',
+            'surat_ktm',
+            'surat_ku',
+            'surat_domisili',
+            'notifications',
+            'defaultStempelUrl'
+        ));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
-        $kepaladesa = KepalaDesa::where('id', $id)->first(); // Sesuaikan kolom primary key
+        $kepaladesa = KepalaDesa::where('id', $id)->first();
         if ($kepaladesa === null) {
             return redirect()->route('kepaladesaindex');
         }
 
+        $request->validate([
+            'nama_ttd' => 'required|string|max:160',
+            'ttd' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'stempel' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+        ]);
+
         $kepaladesa->nama_ttd = $request->get('nama_ttd');
-        if ($request->file('ttd')) {
+
+        if ($request->hasFile('ttd')) {
             if ($kepaladesa->ttd && Storage::disk('public')->exists($kepaladesa->ttd)) {
                 Storage::disk('public')->delete($kepaladesa->ttd);
             }
-            $file = $request->file('ttd')->store('gambar', 'public');
-            $kepaladesa->ttd = $file;
+            $kepaladesa->ttd = $request->file('ttd')->store('gambar', 'public');
+        }
+
+        if ($request->boolean('hapus_stempel') && $kepaladesa->stempel) {
+            if (Storage::disk('public')->exists($kepaladesa->stempel)) {
+                Storage::disk('public')->delete($kepaladesa->stempel);
+            }
+            $kepaladesa->stempel = null;
+        }
+
+        if ($request->hasFile('stempel')) {
+            if ($kepaladesa->stempel && Storage::disk('public')->exists($kepaladesa->stempel)) {
+                Storage::disk('public')->delete($kepaladesa->stempel);
+            }
+            $kepaladesa->stempel = $request->file('stempel')->store('gambar', 'public');
         }
 
         $kepaladesa->save();
 
-        return redirect()->route('kepaladesaindex');
+        return redirect()->route('kepaladesaindex')->with('success', 'Data tanda tangan dan stempel Kepala Desa berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         $kepaladesa = KepalaDesa::where('id', $id)->firstOrFail();
         if ($kepaladesa->ttd && Storage::disk('public')->exists($kepaladesa->ttd)) {
             Storage::disk('public')->delete($kepaladesa->ttd);
+        }
+        if ($kepaladesa->stempel && Storage::disk('public')->exists($kepaladesa->stempel)) {
+            Storage::disk('public')->delete($kepaladesa->stempel);
         }
         $kepaladesa->delete();
 

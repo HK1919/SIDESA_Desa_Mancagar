@@ -77,8 +77,8 @@
                 </li>
                 <li class="nav-item">
                     <a href="{{ route('kepaladesaindex') }}" class="nav-link {{ request()->routeIs('kepaladesa*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-pen-nib" aria-hidden="true"></i>
-                        <span>TTD Kepala Desa</span>
+                        <i class="nav-icon fas fa-stamp" aria-hidden="true"></i>
+                        <span>TTD &amp; Stempel Desa</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -110,6 +110,12 @@
                 <a href="{{ route('agenda_karangtarunaindex') }}" class="nav-link {{ request()->routeIs('agenda_karangtaruna*') ? 'active' : '' }}">
                     <i class="nav-icon fas fa-calendar-check" aria-hidden="true"></i>
                     <span>Agenda Karang Taruna</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.elearning.index') }}" class="nav-link {{ request()->routeIs('admin.elearning.*') ? 'active' : '' }}">
+                    <i class="nav-icon fas fa-graduation-cap" aria-hidden="true"></i>
+                    <span>E-Learning &amp; Kuis</span>
                 </a>
             </li>
 

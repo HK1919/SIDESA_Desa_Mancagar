@@ -7,7 +7,7 @@ use App\Models\KepalaDesa;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\SuratDocumentService;
 use Illuminate\Http\Request;
 
 class Surat_KeteranganUsahaController extends Controller
@@ -58,17 +58,10 @@ class Surat_KeteranganUsahaController extends Controller
         return redirect()->route('surat_keteranganusahaindex');
     }
 
-    public function cetak_surat($id)
+    public function cetak_surat($id, SuratDocumentService $docService)
     {
-        $surat__KeteranganUsaha = Surat_KeteranganUsaha::FindOrFail($id);
-        $kepalaDesa = KepalaDesa::orderBy('id')->first();
-        $jabatanKades = AparaturDesa::where('posisi', 'kepala_desa')->where('is_active', true)->value('jabatan') ?? 'Pj. Kepala Desa';
-
-        $pdf = Pdf::loadview('surat_KeteranganUsaha.cetak', [
-            'surat__KeteranganUsaha' => $surat__KeteranganUsaha,
-            'kepalaDesa' => $kepalaDesa,
-            'jabatanKades' => $jabatanKades,
-        ])->setPaper('a4', 'portrait');
+        $surat__KeteranganUsaha = Surat_KeteranganUsaha::findOrFail($id);
+        $pdf = $docService->buildPdf('sku', $surat__KeteranganUsaha);
 
         return $pdf->stream('surat_keterangan_usaha.pdf');
     }

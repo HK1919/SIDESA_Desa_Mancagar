@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AdminELearningController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AgendaKarangtarunaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\UserRegisterController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ELearningController;
 use App\Http\Controllers\GaleryController;
 use App\Http\Controllers\KepaladesaControler;
 use App\Http\Controllers\Navbar_Controller;
@@ -36,10 +38,12 @@ Route::get('/panduan', function () {
     ]);
 });
 
-Route::get('/e-learning', [App\Http\Controllers\ELearningController::class, 'index'])->name('elearning.index');
-Route::get('/e-learning/hidup-sehat', [App\Http\Controllers\ELearningController::class, 'hidupSehat'])->name('elearning.hidup-sehat');
-Route::get('/e-learning/pengolahan-sampah', [App\Http\Controllers\ELearningController::class, 'pengolahanSampah'])->name('elearning.pengolahan-sampah');
-Route::get('/e-learning/manajemen-keuangan', [App\Http\Controllers\ELearningController::class, 'manajemenKeuangan'])->name('elearning.manajemen-keuangan');
+Route::get('/e-learning', [ELearningController::class, 'index'])->name('elearning.index');
+Route::get('/e-learning/hidup-sehat', [ELearningController::class, 'hidupSehat'])->name('elearning.hidup-sehat');
+Route::get('/e-learning/pengolahan-sampah', [ELearningController::class, 'pengolahanSampah'])->name('elearning.pengolahan-sampah');
+Route::get('/e-learning/manajemen-keuangan', [ELearningController::class, 'manajemenKeuangan'])->name('elearning.manajemen-keuangan');
+Route::get('/e-learning/{slug}', [ELearningController::class, 'show'])->name('elearning.show');
+Route::post('/e-learning/{slug}/quiz/submit', [ELearningController::class, 'submitQuiz'])->name('elearning.quiz.submit');
 
 Route::get('/visimisi', function () {
     return view('frontend/visimisi', [
@@ -66,8 +70,15 @@ Route::post('/register/user', [UserRegisterController::class, 'register'])->name
 Route::group(['middleware' => ['auth']], function () {
     Route::get('surat', [TampilanuserController::class, 'surat'])->name('surat');
     Route::post('store', [TampilanuserController::class, 'store'])->name('suratsimpan');
+    Route::get('surat/unduh/{jenis}/{id}', [TampilanuserController::class, 'unduhSuratWarga'])
+        ->name('surat.warga.unduh')
+        ->whereIn('jenis', ['sktm', 'sku', 'skd'])
+        ->whereNumber('id');
     Route::get('penduduk/{nik}', [PendudukController::class, 'ajax'])->where('nik', '[0-9]+');
 });
+
+// Verifikasi publik keaslian surat via QR Code (tanpa login)
+Route::get('/verifikasi-surat/{token}', [TampilanuserController::class, 'verifikasiSurat'])->name('surat.verifikasi');
 
 // ini route untuk halaman user frontend
 Route::get('/', [TampilanuserController::class, 'index'])->name('indexuser');
@@ -260,6 +271,24 @@ Route::group(['middleware' => ['auth', 'checkuser']], function () {
         Route::get('edit/{slug}', [BeritaController::class, 'edit'])->name('beritaedit');
         Route::put('store/{slug}', [BeritaController::class, 'update'])->name('beritaupdate');
         Route::delete('delete/{slug}', [BeritaController::class, 'destroy'])->name('beritadelete');
+    });
+
+    Route::group([
+        'prefix' => 'panel-elearning',
+        'as' => 'admin.elearning.',
+    ], function () {
+        Route::get('/', [AdminELearningController::class, 'index'])->name('index');
+        Route::get('/create', [AdminELearningController::class, 'create'])->name('create');
+        Route::post('/', [AdminELearningController::class, 'store'])->name('store');
+        Route::get('/{elearning}/edit', [AdminELearningController::class, 'edit'])->name('edit');
+        Route::put('/{elearning}', [AdminELearningController::class, 'update'])->name('update');
+        Route::delete('/{elearning}', [AdminELearningController::class, 'destroy'])->name('destroy');
+
+        Route::get('/{elearning}/quizzes', [AdminELearningController::class, 'quizzes'])->name('quizzes');
+        Route::post('/{elearning}/quizzes/generate', [AdminELearningController::class, 'generateQuizzes'])->name('quizzes.generate');
+        Route::post('/{elearning}/quizzes', [AdminELearningController::class, 'storeQuiz'])->name('quizzes.store');
+        Route::put('/{elearning}/quizzes/{quiz}', [AdminELearningController::class, 'updateQuiz'])->name('quizzes.update');
+        Route::delete('/{elearning}/quizzes/{quiz}', [AdminELearningController::class, 'destroyQuiz'])->name('quizzes.destroy');
     });
 });
 

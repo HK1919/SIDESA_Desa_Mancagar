@@ -138,9 +138,150 @@
         margin-top: 3px;
     }
 
+    .surat-tabs-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .surat-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .surat-tab-btn:hover {
+        border-color: #1b365d;
+        color: #1b365d;
+    }
+
+    .surat-tab-btn.active {
+        background: #1b365d;
+        border-color: #1b365d;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(27, 54, 93, 0.18);
+    }
+
+    .surat-tab-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .surat-tab-btn.active .surat-tab-badge {
+        background: #fbbf24;
+        color: #1b365d;
+    }
+
+    .riwayat-item-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        background: #ffffff;
+        margin-bottom: 14px;
+        transition: border-color 0.15s ease;
+    }
+
+    .riwayat-item-card.is-approved {
+        border-color: #a7f3d0;
+        background: #fcfefd;
+    }
+
+    .riwayat-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .riwayat-status-pill.approve {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .riwayat-status-pill.pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .riwayat-status-pill.cancel {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .riwayat-download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 8px 16px;
+        border-radius: 9px;
+        background: #059669;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+
+    .riwayat-download-btn:hover {
+        background: #047857;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .riwayat-preview-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 8px 14px;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #1b365d;
+        border: 1.5px solid #cbd5e1;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .riwayat-preview-btn:hover {
+        border-color: #1b365d;
+        color: #1b365d;
+        text-decoration: none;
+    }
+
     @media (max-width: 767px) {
         .surat-form-card {
             padding: 20px 16px;
+        }
+        .surat-tab-btn {
+            flex: 1 1 100%;
+            justify-content: center;
         }
     }
 </style>
@@ -168,8 +309,39 @@
 
 <section class="surat-section">
     <div class="container">
+        @php
+            $riwayatSurat = $riwayatSurat ?? collect();
+            $approvedCount = $approvedCount ?? 0;
+            $activeTab = $activeTab ?? 'ajukan';
+            if ($errors->any()) {
+                $activeTab = 'ajukan';
+            }
+        @endphp
+
+        <div class="surat-tabs-bar" role="tablist" aria-label="Menu Pelayanan Surat">
+            <button type="button" id="tabBtnAjukan" class="surat-tab-btn {{ $activeTab === 'ajukan' ? 'active' : '' }}"
+                    role="tab" aria-selected="{{ $activeTab === 'ajukan' ? 'true' : 'false' }}" data-target="paneAjukan">
+                <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
+                Ajukan Surat Baru
+            </button>
+            <button type="button" id="tabBtnRiwayat" class="surat-tab-btn {{ $activeTab === 'riwayat' ? 'active' : '' }}"
+                    role="tab" aria-selected="{{ $activeTab === 'riwayat' ? 'true' : 'false' }}" data-target="paneRiwayat">
+                <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+                Riwayat &amp; Unduh Surat Saya
+                <span class="surat-tab-badge">{{ $riwayatSurat->count() }}</span>
+            </button>
+        </div>
+
+        @if (session('status'))
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 10px;">
+                <i class="fa fa-check-circle me-1"></i> {{ session('status') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+
         <div class="row">
             <div class="col-md-8">
+                <div id="paneAjukan" class="{{ $activeTab === 'ajukan' ? '' : 'd-none' }}">
                 <div class="surat-form-card">
                     <h2 style="font-size: 22px; font-weight: 800; color: #1b365d; margin: 0 0 6px;">
                         Formulir Pengajuan Surat Keterangan
@@ -177,12 +349,6 @@
                     <p style="font-size: 13.5px; color: #475569; margin: 0 0 22px;">
                         Masukkan 16 digit NIK Anda agar biodata terisi otomatis dari basis data kependudukan Desa Mancagar.
                     </p>
-
-                    @if (session('status'))
-                        <div class="alert alert-success" style="border-radius: 8px;">
-                            <i class="fa fa-check-circle"></i> {{ session('status') }}
-                        </div>
-                    @endif
 
                     @if ($errors->any())
                         <div class="alert alert-danger" style="border-radius: 8px;">
@@ -330,6 +496,111 @@
                         </div>
                     </form>
                 </div>
+                </div>
+
+                <div id="paneRiwayat" class="{{ $activeTab === 'riwayat' ? '' : 'd-none' }}">
+                    <div class="surat-form-card">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h2 style="font-size: 21px; font-weight: 800; color: #1b365d; margin: 0 0 4px;">
+                                    Riwayat &amp; Unduh Surat Saya
+                                </h2>
+                                <p style="font-size: 13.5px; color: #475569; margin: 0;">
+                                    Surat yang telah disetujui (Approve) otomatis dilengkapi tanda tangan Kepala Desa, stempel resmi desa, dan QR Code verifikasi keaslian.
+                                </p>
+                            </div>
+                            @if($approvedCount > 0)
+                                <span class="badge text-bg-success px-3 py-2" style="font-size: 12px; border-radius: 999px;">
+                                    {{ $approvedCount }} Surat Siap Unduh
+                                </span>
+                            @endif
+                        </div>
+
+                        @forelse($riwayatSurat as $item)
+                            @php
+                                $st = $item['status'];
+                                $pillClass = $st === 'Approve' ? 'approve' : ($st === 'Cancel' ? 'cancel' : 'pending');
+                                $pillIcon = $st === 'Approve' ? 'fa-check-circle' : ($st === 'Cancel' ? 'fa-times-circle' : 'fa-clock-o');
+                                $pillLabel = $st === 'Approve' ? 'Disetujui & Siap Cetak' : ($st === 'Cancel' ? 'Ditolak / Dibatalkan' : 'Menunggu Peninjauan');
+                            @endphp
+                            <div class="riwayat-item-card {{ $st === 'Approve' ? 'is-approved' : '' }}">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <span class="badge bg-light text-dark border me-1">{{ $item['short'] }}</span>
+                                        <strong style="color: #1b365d; font-size: 15.5px;">{{ $item['label'] }}</strong>
+                                    </div>
+                                    <span class="riwayat-status-pill {{ $pillClass }}">
+                                        <i class="fa {{ $pillIcon }}" aria-hidden="true"></i> {{ $pillLabel }}
+                                    </span>
+                                </div>
+
+                                <div class="small text-muted mb-2 d-flex flex-wrap gap-3">
+                                    <span><i class="fa fa-user me-1"></i> {{ $item['nama'] ?: '-' }}</span>
+                                    <span>
+                                        <i class="fa fa-calendar me-1"></i>
+                                        Diajukan: {{ $item['created_at'] ? \Carbon\Carbon::parse($item['created_at'])->locale('id')->isoFormat('D MMM Y, HH:mm') : '-' }}
+                                    </span>
+                                    @if(!empty($item['nomor_surat']))
+                                        <span class="text-dark fw-semibold">
+                                            <i class="fa fa-hashtag me-1"></i> No: {{ $item['nomor_surat'] }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div style="font-size: 13.5px; color: #334155; margin-bottom: 10px;">
+                                    <strong>Keperluan:</strong> {{ $item['permohonan'] ?: '-' }}
+                                    @if(!empty($item['bidang_usaha']))
+                                        <span class="d-block mt-1"><strong>Bidang Usaha:</strong> {{ $item['bidang_usaha'] }}</span>
+                                    @endif
+                                </div>
+
+                                @if(!empty($item['catatan_admin']))
+                                    <div class="small p-2 rounded mb-3" style="background: {{ $st === 'Cancel' ? '#fef2f2' : '#f8fafc' }}; border: 1px solid {{ $st === 'Cancel' ? '#fecaca' : '#e2e8f0' }}; color: {{ $st === 'Cancel' ? '#991b1b' : '#334155' }};">
+                                        <strong>Catatan Admin:</strong> {{ $item['catatan_admin'] }}
+                                    </div>
+                                @endif
+
+                                @if($st === 'Approve')
+                                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
+                                        <a href="{{ route('surat.warga.unduh', ['jenis' => $item['jenis'], 'id' => $item['id'], 'mode' => 'download']) }}"
+                                           class="riwayat-download-btn">
+                                            <i class="fa fa-download" aria-hidden="true"></i> Unduh PDF Resmi
+                                        </a>
+                                        <a href="{{ route('surat.warga.unduh', ['jenis' => $item['jenis'], 'id' => $item['id']]) }}"
+                                           target="_blank" rel="noopener" class="riwayat-preview-btn">
+                                            <i class="fa fa-print" aria-hidden="true"></i> Lihat / Cetak
+                                        </a>
+                                        @if(!empty($item['verification_token']))
+                                            <a href="{{ route('surat.verifikasi', ['token' => $item['verification_token']]) }}"
+                                               target="_blank" rel="noopener" class="small text-muted ms-auto text-decoration-none">
+                                                <i class="fa fa-qrcode me-1"></i> Cek Verifikasi ({{ $item['verification_token'] }})
+                                            </a>
+                                        @endif
+                                    </div>
+                                @elseif($st === 'Pending')
+                                    <div class="small text-muted pt-2 border-top">
+                                        <i class="fa fa-info-circle me-1 text-warning"></i>
+                                        Tombol unduh PDF otomatis aktif setelah Kasi Pelayanan memverifikasi dan menyetujui permohonan Anda.
+                                    </div>
+                                @else
+                                    <div class="small text-danger pt-2 border-top">
+                                        <i class="fa fa-exclamation-circle me-1"></i>
+                                        Silakan perbaiki data sesuai catatan admin lalu ajukan kembali pada tab <strong>Ajukan Surat Baru</strong>.
+                                    </div>
+                                @endif
+                            </div>
+                        @empty
+                            <div class="text-center py-5 border rounded" style="background: #f8fafc; border-radius: 12px;">
+                                <i class="fa fa-file-text-o fa-2x mb-2 text-muted" aria-hidden="true"></i>
+                                <div class="fw-bold text-dark mb-1">Belum Ada Riwayat Pengajuan Surat</div>
+                                <p class="small text-muted mb-3">Pengajuan SKTM, SKU, atau Surat Domisili yang Anda kirim akan muncul di sini.</p>
+                                <button type="button" class="surat-submit-btn" id="btnSwitchToAjukan" style="padding: 9px 18px;">
+                                    <i class="fa fa-plus me-1"></i> Buat Pengajuan Pertama
+                                </button>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
             </div>
 
             <div class="col-md-4">
@@ -338,8 +609,8 @@
                     <ul class="surat-side-list">
                         <li><i class="fa fa-check-circle"></i><span>Ketik <strong>16 digit NIK</strong> agar data identitas terisi otomatis tanpa pengetikan ulang.</span></li>
                         <li><i class="fa fa-check-circle"></i><span>Pilih jenis surat (<strong>SKTM</strong>, <strong>SKU</strong>, atau <strong>Domisili</strong>) dan lengkapi keperluan serta nomor WhatsApp aktif.</span></li>
-                        <li><i class="fa fa-check-circle"></i><span>Kasi Pelayanan akan memverifikasi permohonan pada jam kerja (Senin–Jumat, 08.00–15.00 WIB).</span></li>
-                        <li><i class="fa fa-check-circle"></i><span>Konfirmasi pengambilan dokumen resmi akan dikirim ke nomor WhatsApp yang Anda daftarkan.</span></li>
+                        <li><i class="fa fa-check-circle"></i><span>Kasi Pelayanan akan memverifikasi permohonan pada jam kerja (Senin-Jumat, 08.00-15.00 WIB).</span></li>
+                        <li><i class="fa fa-check-circle"></i><span>Setelah disetujui (<strong>Approve</strong>), unduh dan cetak PDF surat resmi lengkap dengan tanda tangan, stempel desa, serta QR verifikasi langsung dari tab <strong>Riwayat &amp; Unduh Surat Saya</strong>.</span></li>
                     </ul>
                     <a href="/panduan" class="agenda-view-all-btn" style="margin-top: 12px;">
                         Baca Panduan Lengkap <i class="fa fa-arrow-right"></i>
@@ -431,6 +702,33 @@ document.addEventListener('DOMContentLoaded', function () {
     if (pilihSurat && syaratSKU) {
         pilihSurat.addEventListener('change', function () {
             syaratSKU.style.display = pilihSurat.value === 'Surat Keterangan Usaha' ? 'block' : 'none';
+        });
+    }
+
+    var tabButtons = document.querySelectorAll('.surat-tab-btn');
+    var paneAjukan = document.getElementById('paneAjukan');
+    var paneRiwayat = document.getElementById('paneRiwayat');
+    var btnSwitchToAjukan = document.getElementById('btnSwitchToAjukan');
+
+    function activateSuratTab(targetId) {
+        tabButtons.forEach(function (btn) {
+            var isMatch = btn.getAttribute('data-target') === targetId;
+            btn.classList.toggle('active', isMatch);
+            btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        if (paneAjukan) paneAjukan.classList.toggle('d-none', targetId !== 'paneAjukan');
+        if (paneRiwayat) paneRiwayat.classList.toggle('d-none', targetId !== 'paneRiwayat');
+    }
+
+    tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            activateSuratTab(btn.getAttribute('data-target'));
+        });
+    });
+
+    if (btnSwitchToAjukan) {
+        btnSwitchToAjukan.addEventListener('click', function () {
+            activateSuratTab('paneAjukan');
         });
     }
 });

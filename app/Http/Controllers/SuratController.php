@@ -7,7 +7,7 @@ use App\Models\KepalaDesa;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\SuratDocumentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -177,17 +177,10 @@ class SuratController extends Controller
         return redirect()->route('suratindex');
     }
 
-    public function cetak_surat($id)
+    public function cetak_surat($id, SuratDocumentService $docService)
     {
-        $surat = Surat::FindOrFail($id);
-        $kepalaDesa = KepalaDesa::orderBy('id')->first();
-        $jabatanKades = AparaturDesa::where('posisi', 'kepala_desa')->where('is_active', true)->value('jabatan') ?? 'Pj. Kepala Desa';
-
-        $pdf = Pdf::loadview('surat.cetak', [
-            'surat' => $surat,
-            'kepalaDesa' => $kepalaDesa,
-            'jabatanKades' => $jabatanKades,
-        ])->setPaper('a4', 'portrait');
+        $surat = Surat::findOrFail($id);
+        $pdf = $docService->buildPdf('sktm', $surat);
 
         return $pdf->stream('surat_keterangan_tidak_mampu.pdf');
     }

@@ -63,7 +63,10 @@
     $namaTtd = $kepalaDesa->nama_ttd ?? $doc->nama_ttd ?? 'Ika Restika, A.Md.';
     $ttdRelPath = $kepalaDesa->ttd ?? $doc->ttd ?? null;
     $ttdAbsPath = $ttdRelPath ? public_path('storage/' . $ttdRelPath) : null;
-    $hasTtd = $ttdAbsPath && file_exists($ttdAbsPath);
+    $isDocApproved = isset($isApproved) ? (bool) $isApproved : (($doc->status ?? '') === 'Approve');
+    $hasTtd = $isDocApproved && $ttdAbsPath && file_exists($ttdAbsPath);
+    $hasStempel = $isDocApproved && !empty($stempelAbsPath) && file_exists($stempelAbsPath);
+    $waktuCetak = \Carbon\Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -73,7 +76,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 1.6cm 2.2cm 1.8cm 2.2cm;
+            margin: 1.5cm 2.2cm 1.5cm 2.2cm;
         }
 
         body {
@@ -211,7 +214,7 @@
         table.ttd-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 26px;
+            margin-top: 22px;
         }
 
         table.ttd-table td.ttd-spacer {
@@ -235,20 +238,90 @@
         }
 
         .ttd-image-wrap {
+            position: relative;
             height: 78px;
             margin: 4px 0 2px 0;
             text-align: center;
         }
 
         .ttd-image {
+            position: relative;
+            z-index: 1;
             height: 74px;
             width: auto;
+            margin-top: 2px;
+            margin-left: 0;
+        }
+
+        .stempel-image {
+            position: absolute;
+            z-index: 10;
+            left: 50%;
+            margin-left: -72px;
+            top: -33px;
+            width: 144px;
+            height: 144px;
+            opacity: 0.72;
+        }
+
+        .ttd-draft-box {
+            display: inline-block;
+            border: 1px dashed #666666;
+            color: #666666;
+            font-size: 9pt;
+            padding: 16px 12px;
+            margin-top: 12px;
         }
 
         .ttd-name {
             font-weight: bold;
             text-decoration: underline;
             margin: 0;
+        }
+
+        /* Footer Verifikasi QR Resmi di Pojok Kiri Bawah Halaman */
+        .pdf-verify-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding-top: 6px;
+        }
+
+        table.verify-footer-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.verify-footer-table td {
+            padding: 0;
+            vertical-align: middle;
+        }
+
+        .verify-qr-cell {
+            width: 64px;
+            padding-right: 10px !important;
+        }
+
+        .verify-qr {
+            width: 62px;
+            height: 62px;
+            display: block;
+        }
+
+        .verify-line {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 8.5pt;
+            line-height: 1.42;
+            color: #111827;
+            margin: 0;
+        }
+
+        .verify-code-strong {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 8.2pt;
+            font-weight: bold;
+            color: #000000;
         }
     </style>
 </head>
@@ -334,7 +407,7 @@
         Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.
     </p>
 
-    {{-- BLOK TANDA TANGAN --}}
+    {{-- BLOK TANDA TANGAN & STEMPEL DESA --}}
     <table class="ttd-table">
         <tr>
             <td class="ttd-spacer"></td>
@@ -342,13 +415,45 @@
                 <p class="ttd-date">Mancagar, {{ $tanggalSurat }}</p>
                 <p class="ttd-role">{{ $jabatanTtd }}</p>
                 <div class="ttd-image-wrap">
-                    @if($hasTtd)
-                        <img src="{{ $ttdAbsPath }}" alt="Tanda Tangan {{ $namaTtd }}" class="ttd-image">
+                    @if($isDocApproved)
+                        @if($hasStempel)
+                            <img src="{{ $stempelAbsPath }}" alt="Stempel Resmi Desa Mancagar" class="stempel-image">
+                        @endif
+                        @if($hasTtd)
+                            <img src="{{ $ttdAbsPath }}" alt="Tanda Tangan {{ $namaTtd }}" class="ttd-image">
+                        @endif
+                    @else
+                        <div class="ttd-draft-box">DRAF / BELUM DISETUJUI</div>
                     @endif
                 </div>
                 <p class="ttd-name">{{ $namaTtd }}</p>
             </td>
         </tr>
     </table>
+
+    {{-- KODE QR & VERIFIKASI KEASLIAN DI POJOK KIRI BAWAH HALAMAN --}}
+    @if($isDocApproved && !empty($qrDataUri) && !empty($verificationToken))
+        <div class="pdf-verify-footer">
+            <table class="verify-footer-table">
+                <tr>
+                    <td class="verify-qr-cell">
+                        <img src="{{ $qrDataUri }}" alt="QR Verifikasi Surat" class="verify-qr">
+                    </td>
+                    <td>
+                        <p class="verify-line">
+                            Dokumen ini merupakan <strong>surat keterangan resmi yang diterbitkan secara elektronik</strong> oleh Pemerintah Desa Mancagar melalui Sistem Informasi Desa (SIDESA).
+                        </p>
+                        <p class="verify-line">
+                            Pindai kode QR di samping untuk memeriksa keaslian dan status pengesahan dokumen ini secara daring.
+                        </p>
+                        <p class="verify-line">
+                            Kode verifikasi: <span class="verify-code-strong">{{ $verificationToken }}</span>
+                            &middot; Dicetak: {{ $waktuCetak }}
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    @endif
 </body>
 </html>

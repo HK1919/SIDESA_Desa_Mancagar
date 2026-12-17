@@ -14,11 +14,13 @@ use App\Models\Potensi_desa;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
+use App\Services\SuratDocumentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class TampilanuserController extends Controller
 {
@@ -282,9 +284,100 @@ class TampilanuserController extends Controller
 
     // untuk surat keterangan kurang mampu
 
-    public function surat()
+    public function surat(Request $request, SuratDocumentService $docService)
     {
-        return view('frontend.buat_surat');
+        $userId = Auth::id();
+        $riwayat = collect();
+
+        foreach (SuratDocumentService::TYPES as $jenis => $meta) {
+            $modelClass = $meta['model'];
+            $items = $modelClass::where('user_id', $userId)->latest()->get();
+            foreach ($items as $item) {
+                $token = $item->verification_token;
+                if (($item->status ?? '') === 'Approve' && empty($token)) {
+                    $token = $docService->ensureVerificationToken($item);
+                }
+
+                $riwayat->push([
+                    'id' => $item->id,
+                    'jenis' => $jenis,
+                    'short' => $meta['short'],
+                    'label' => $meta['label'],
+                    'kode' => $meta['kode'],
+                    'nomor_surat' => ($item->status ?? '') === 'Approve'
+                        ? $docService->formatNomorSurat($item, $meta['kode'])
+                        : null,
+                    'nama' => $item->nama,
+                    'nik' => $item->nik,
+                    'permohonan' => $item->permohonan,
+                    'bidang_usaha' => $item->bidang_usaha ?? null,
+                    'status' => $item->status ?? 'Pending',
+                    'catatan_admin' => $item->catatan_admin ?? null,
+                    'verification_token' => $token,
+                    'created_at' => $item->created_at,
+                    'reviewed_at' => $item->reviewed_at ?? null,
+                ]);
+            }
+        }
+
+        $riwayatSurat = $riwayat->sortByDesc('created_at')->values();
+        $approvedCount = $riwayatSurat->where('status', 'Approve')->count();
+        $activeTab = $request->query('tab') === 'riwayat' ? 'riwayat' : 'ajukan';
+
+        return view('frontend.buat_surat', compact('riwayatSurat', 'approvedCount', 'activeTab'));
+    }
+
+    public function unduhSuratWarga(Request $request, string $jenis, $id, SuratDocumentService $docService)
+    {
+        $found = $docService->findDocumentByJenisAndId($jenis, $id);
+        abort_if($found === null, 404, 'Data surat tidak ditemukan.');
+
+        $doc = $found['doc'];
+        $meta = $found['meta'];
+        $user = Auth::user();
+
+        abort_unless(
+            (int) $doc->user_id === (int) $user->id || $user->isAdmin(),
+            403,
+            'Anda tidak memiliki izin untuk mengunduh surat ini.'
+        );
+
+        abort_unless(
+            ($doc->status ?? '') === 'Approve',
+            403,
+            'Surat belum disetujui sehingga belum dapat diunduh.'
+        );
+
+        $pdf = $docService->buildPdf($jenis, $doc);
+        $safeNama = Str::slug((string) ($doc->nama ?: 'warga'));
+        $filename = $meta['filename'] . '_' . $safeNama . '.pdf';
+
+        if ($request->query('mode') === 'download') {
+            return $pdf->download($filename);
+        }
+
+        return $pdf->stream($filename);
+    }
+
+    public function verifikasiSurat(string $token, SuratDocumentService $docService)
+    {
+        $found = $docService->findDocumentByVerificationToken($token);
+        $kepalaDesa = KepalaDesa::orderBy('id')->first();
+        $jabatanKades = AparaturDesa::where('posisi', 'kepala_desa')
+            ->where('is_active', true)
+            ->value('jabatan') ?? 'Pj. Kepala Desa';
+
+        $isValid = $found !== null && (($found['doc']->status ?? '') === 'Approve');
+
+        return view('frontend.verifikasi_surat', [
+            'title' => 'Verifikasi Keaslian Surat - SIDESA Desa Mancagar',
+            'token' => $token,
+            'isValid' => $isValid,
+            'found' => $found,
+            'maskedNik' => $found ? $docService->maskNik($found['doc']->nik) : null,
+            'namaPenandatangan' => $kepalaDesa->nama_ttd ?? ($found['doc']->nama_ttd ?? 'Kepala Desa Mancagar'),
+            'jabatanPenandatangan' => $jabatanKades . ' Mancagar',
+        ]);
     }
 
     public function store(Request $request)
@@ -332,7 +425,7 @@ class TampilanuserController extends Controller
             $surat->is_read = false;
             $surat->save();
 
-            return redirect()->route('surat')->with('status', 'Pengajuan Surat SKTM berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin).');
+            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat SKTM berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
         } elseif ($request->get('pilihsurat') === 'Surat Keterangan Usaha') {
             $surat = new Surat_KeteranganUsaha();
             $surat->nik = $request->get('nik');
@@ -366,7 +459,7 @@ class TampilanuserController extends Controller
             $surat->is_read = false;
             $surat->save();
 
-            return redirect()->route('surat')->with('status', 'Pengajuan Surat SKU berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin).');
+            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat SKU berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
         } elseif ($request->get('pilihsurat') === 'Surat Keterangan Domisili') {
             $surat = new Surat_KeteranganDomisili();
             $surat->nik = $request->get('nik');
@@ -398,7 +491,7 @@ class TampilanuserController extends Controller
             $surat->is_read = false;
             $surat->save();
 
-            return redirect()->route('surat')->with('status', 'Pengajuan Surat Keterangan Domisili berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin).');
+            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat Keterangan Domisili berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
         }
     }
 
@@ -444,6 +537,10 @@ class TampilanuserController extends Controller
                     ->where('status', 'Approve')
                     ->count();
                 $surat->no_surat = (string) ($approvedCount + 1);
+            }
+
+            if (empty($surat->verification_token)) {
+                $surat->verification_token = 'MNC-' . strtoupper(Str::random(12));
             }
         }
 
@@ -513,7 +610,10 @@ class TampilanuserController extends Controller
                 $lines[] = "Catatan     : {$catatan}";
             }
             $lines[] = '';
-            $lines[] = 'Silakan datang ke Balai Desa Mancagar pada jam pelayanan (Senin-Jumat, 08.00-15.00 WIB) dengan membawa KTP/KK asli untuk pengambilan surat.';
+            $lines[] = 'Surat resmi Anda (sudah dilengkapi tanda tangan Kepala Desa, stempel desa, dan QR verifikasi) kini dapat langsung diunduh dan dicetak mandiri melalui portal SIDESA pada menu Pelayanan Surat -> Riwayat & Unduh Surat.';
+            if (! empty($surat->verification_token)) {
+                $lines[] = 'Link Verifikasi Keaslian : ' . route('surat.verifikasi', ['token' => $surat->verification_token]);
+            }
             $lines[] = '';
             $lines[] = 'Terima kasih.';
             $lines[] = 'Pemerintah Desa Mancagar';

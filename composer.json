@@ -9,6 +9,7 @@
         "ext-gd": "*",
         "ext-zip": "*",
         "barryvdh/laravel-dompdf": "^2.2",
+        "chillerlan/php-qrcode": "^6.0",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
         "laravel/ui": "^4.5",
