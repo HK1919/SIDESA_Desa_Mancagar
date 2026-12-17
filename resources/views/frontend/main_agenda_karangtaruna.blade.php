@@ -1,98 +1,145 @@
 @extends('constra_template.master')
 
-
-
 @section('title')
-    main agenda karangtaruna
+    Agenda Karang Taruna Desa Mancagar
 @endsection
 
 @section('content')
-<div id="mainberita" class="berita">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8">
-            <H3 class="orange-text">Agenda Karangtaruna</H3>
-            @foreach ( $agenda_karangtaruna as $agenda_karangtarunas
-            )
-            <div class="card mb-4">
-                <div class="post-metamain">
-                    <h4 class="card-title">{{ $agenda_karangtarunas
-                    ->judul }}</h4>
-                    <div class="post-date"></div>
-                    <span class="post-author">
-                       <i class="fa fa-user"></i><a href="#">{{$agenda_karangtarunas
-                       ->user->level}}</a>
-                    </span>
-
-                    <span class="post-meta-date"><i class="fa fa-calendar mr-2"></i>{{\Carbon\Carbon::parse($agenda_karangtarunas
-                    ['created_at'])->isoFormat('D MMMM, Y')}}</span>
-                 </div>
-                <div class="card-body">
-
-                    <article>
-                        <p>tanggal :{{ $agenda_karangtarunas
-                        ->tanggal }}, jam :{{$agenda_karangtarunas
-                        ->jam}}, acara :{{$agenda_karangtarunas
-                        ->acara}}, tempat :{{ $agenda_karangtarunas
-                        ->tempat }}, {{ Str::limit(strip_tags(html_entity_decode($agenda_karangtarunas
-                        ->content)), 30) }},<a href="{{route('agenda_karangtaruna_detail',$agenda_karangtarunas
-                        ->judul)}}" class="orange-text">...selengkapnya</a> </p>
-                    </article>
+<div id="banner-area" class="banner-area" style="background-image:url({{ asset('constra/images/banner/satu.jpg') }})">
+    <div class="banner-text">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="banner-heading">
+                        <h1 class="banner-title">Agenda Karang Taruna</h1>
+                        <ol class="breadcrumb">
+                            <li><a href="/">Home</a></li>
+                            <li>Karang Taruna</li>
+                            <li class="active">Agenda Karang Taruna</li>
+                        </ol>
+                    </div>
                 </div>
-            </div>
-
-            @endforeach
-            </div>
-
-
-          <!-- Sidebar start -->
-          <div class="col-md-4">
-            <br>
-            <form class="d-flex" role="search">
-                <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-                </button>
-            </form>
-            <br>
-            <h4 class="orange-text">Agenda <span class="font-weight-bold">Kegiatan Karangtaruna</span></h4>
-            <ul class="list-group">
-                @foreach($agenda_karangtaruna as $agenda_karangtarunas)
-                    <li class="list-group-item d-flex align-items-start border-0 p-2 mb-3 ">
-                        <div class="date-box text-center mr-3 p-2" style="background-color: orange; color: white;">
-                            <span class="date d-block font-weight-bold">{{ \Carbon\Carbon::parse($agenda_karangtarunas->tanggal)->format('M d') }}</span>
-                            <span class="year">{{ \Carbon\Carbon::parse($agenda_karangtarunas->tanggal)->format('Y') }}</span>
-                        </div>
-
-                        <div class="agenda-text">
-                            <a href="{{ route('agenda_detail', $agenda_karangtarunas->judul) }}" class="font-weight-bold text-orange">{{ $agenda_karangtarunas->judul }}</a>
-                            <p class="mb-0 text-dark">Lokasi: {{ $agenda_karangtarunas->tempat }}</p>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
-
-             <!-- Galeri Foto -->
-             <div class="iklan-galeri">
-                <h4 class="orange-text-galery">
-                    <i class="fas fa-camera icon"></i> <!-- Ganti ikon sesuai kebutuhan -->
-                    Galeri Foto
-                </h4>
-
-              <div class="gallery-main">
-                  @foreach ($galery->take(4) as $galerys)
-                      <div class="gallery-item-main">
-                          <img src="{{ asset('storage/' . $galerys->gambar) }}" alt="Gallery Image">
-                      </div>
-                  @endforeach
-              </div>
-          </div>
-          <!-- Sidebar end -->
-        </div>
-
-        <!-- Sidebar end -->
-
             </div>
         </div>
     </div>
-    <br></br>
-@endsection
+</div>
 
+<section class="sidesa-agenda-page">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="sidesa-subpage-head">
+                    <span class="sidesa-kicker sidesa-kicker--news">Kepemudaan Desa</span>
+                    <h2 class="sidesa-subpage-title">Daftar Agenda Karang Taruna</h2>
+                    <p class="sidesa-subpage-sub">Jadwal kegiatan kepemudaan, olahraga, sosial, dan pemberdayaan Karang Taruna Desa Mancagar.</p>
+                </div>
+
+                @forelse ($agenda_karangtaruna as $item)
+                    @php
+                        $tgl = \Carbon\Carbon::parse($item->tanggal)->locale('id');
+                        if ($tgl->isToday()) {
+                            $stClass = 'is-today';
+                            $stLabel = 'Hari Ini';
+                        } elseif ($tgl->isFuture()) {
+                            $stClass = 'is-upcoming';
+                            $stLabel = 'Akan Datang';
+                        } else {
+                            $stClass = 'is-past';
+                            $stLabel = 'Selesai';
+                        }
+                    @endphp
+                    <article class="sidesa-agenda-list-card">
+                        <div class="sidesa-agenda-date-box sidesa-agenda-date-box--kt" aria-hidden="true">
+                            <span class="sidesa-agenda-date-day">{{ $tgl->format('d') }}</span>
+                            <span class="sidesa-agenda-date-month">{{ $tgl->isoFormat('MMM') }}</span>
+                            <span class="sidesa-agenda-date-year">{{ $tgl->format('Y') }}</span>
+                        </div>
+
+                        <div class="sidesa-agenda-list-body">
+                            <div class="sidesa-agenda-list-top">
+                                <span class="sidesa-agenda-badge {{ $stClass }}">{{ $stLabel }}</span>
+                            </div>
+
+                            <h3 class="sidesa-agenda-list-title">
+                                <a href="{{ route('agenda_karangtaruna_detail', $item->judul) }}">{{ $item->judul }}</a>
+                            </h3>
+
+                            <div class="sidesa-agenda-list-meta">
+                                <span><i class="fa fa-calendar" aria-hidden="true"></i> {{ $tgl->isoFormat('dddd, D MMMM YYYY') }}</span>
+                                @if (!empty($item->jam))
+                                    <span><i class="fa fa-clock-o" aria-hidden="true"></i> {{ $item->jam }}</span>
+                                @endif
+                                <span><i class="fa fa-map-marker" aria-hidden="true"></i> {{ $item->tempat }}</span>
+                            </div>
+
+                            @if (!empty($item->acara))
+                                <div class="sidesa-agenda-list-acara">
+                                    <strong>Acara:</strong> {{ $item->acara }}
+                                </div>
+                            @endif
+
+                            <p class="sidesa-agenda-list-excerpt">
+                                {{ Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($item->content)))), 150) }}
+                            </p>
+
+                            <a href="{{ route('agenda_karangtaruna_detail', $item->judul) }}" class="sidesa-news-readmore">
+                                Lihat Detail <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                @empty
+                    <div class="sidesa-news-empty">
+                        Belum ada agenda Karang Taruna yang dijadwalkan.
+                    </div>
+                @endforelse
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="sidesa-side-card">
+                    <h3 class="sidesa-side-heading"><i class="fa fa-calendar" aria-hidden="true"></i> Agenda Karang Taruna Terbaru</h3>
+                    <div class="sidesa-side-agenda-list">
+                        @forelse ($agenda_karangtaruna->take(4) as $itemSide)
+                            @php $tglS = \Carbon\Carbon::parse($itemSide->tanggal)->locale('id'); @endphp
+                            <a href="{{ route('agenda_karangtaruna_detail', $itemSide->judul) }}" class="sidesa-side-agenda-item">
+                                <div class="sidesa-agenda-date-box sidesa-agenda-date-box--kt sidesa-agenda-date-box--sm" aria-hidden="true">
+                                    <span class="sidesa-agenda-date-day">{{ $tglS->format('d') }}</span>
+                                    <span class="sidesa-agenda-date-month">{{ $tglS->isoFormat('MMM') }}</span>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div class="sidesa-side-agenda-title">{{ $itemSide->judul }}</div>
+                                    <div class="sidesa-side-agenda-meta">
+                                        <i class="fa fa-map-marker" aria-hidden="true"></i> {{ $itemSide->tempat }}
+                                    </div>
+                                </div>
+                            </a>
+                        @empty
+                            <p style="font-size: 13px; color: #475569; margin: 0;">Belum ada data agenda.</p>
+                        @endforelse
+                    </div>
+                    <div class="mt-3 pt-3" style="border-top: 1px solid #f1f5f9;">
+                        <a href="{{ route('agenda_main') }}" class="sidesa-news-readmore">
+                            Lihat Agenda Kegiatan Desa <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                @if ($galery->isNotEmpty())
+                    <div class="sidesa-side-card">
+                        <h3 class="sidesa-side-heading"><i class="fa fa-camera" aria-hidden="true"></i> Galeri Foto Desa</h3>
+                        <div class="sidesa-side-gallery">
+                            @foreach ($galery->take(6) as $galerys)
+                                <a href="{{ route('galery_main') }}">
+                                    <img src="{{ asset('storage/' . $galerys->gambar) }}" alt="{{ $galerys->nama ?? 'Galeri Desa' }}">
+                                </a>
+                            @endforeach
+                        </div>
+                        <a href="{{ route('galery_main') }}" class="sidesa-news-readmore">
+                            Lihat Semua Galeri <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                @endif
+            </aside>
+        </div>
+    </div>
+</section>
+@endsection

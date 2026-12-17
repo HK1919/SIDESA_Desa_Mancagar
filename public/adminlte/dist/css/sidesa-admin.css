@@ -1,0 +1,1106 @@
+/* SIDESA Admin & Karang Taruna: Navy (#1B365D) + Amber (#B45309) UI */
+
+:root {
+    --sidesa-navy: #1b365d;
+    --sidesa-navy-dark: #132744;
+    --sidesa-navy-light: #254a7c;
+    --sidesa-amber: #b45309;
+    --sidesa-amber-hover: #92400e;
+    --sidesa-slate-bg: #f4f6fa;
+    --sidesa-border: #e2e8f0;
+    --sidesa-text: #1e293b;
+    --sidesa-muted: #475569;
+}
+
+body {
+    background-color: var(--sidesa-slate-bg);
+    color: var(--sidesa-text);
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+    background-color: var(--sidesa-slate-bg);
+    padding: 18px 20px 30px;
+}
+
+.content-wrapper > .content-header {
+    padding: 6px 0 14px;
+}
+
+/* Top Navbar */
+.main-header.sidesa-navbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--sidesa-border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    min-height: 60px;
+}
+
+.sidesa-navbar .nav-link {
+    color: #334155 !important;
+    font-weight: 600;
+}
+
+.sidesa-navbar .nav-link:hover {
+    color: var(--sidesa-navy) !important;
+}
+
+.sidesa-site-btn {
+    background: #eff6ff;
+    color: var(--sidesa-navy) !important;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 6px 13px !important;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.sidesa-site-btn:hover {
+    background: var(--sidesa-navy);
+    color: #ffffff !important;
+    border-color: var(--sidesa-navy);
+}
+
+.sidesa-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--sidesa-border);
+    border-radius: 999px;
+    padding: 4px 12px 4px 6px;
+    margin-right: 10px;
+}
+
+.sidesa-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sidesa-navy);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidesa-user-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sidesa-text);
+    line-height: 1.1;
+}
+
+.sidesa-role-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.sidesa-role-admin {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sidesa-role-kt {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sidesa-logout-btn {
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.sidesa-logout-btn:hover {
+    background: #e11d48;
+    color: #ffffff;
+    border-color: #e11d48;
+}
+
+/* Sidebar - SIDESA Navy Theme */
+.main-sidebar.sidesa-sidebar {
+    background: linear-gradient(180deg, var(--sidesa-navy-dark) 0%, var(--sidesa-navy) 100%) !important;
+    box-shadow: 4px 0 20px rgba(15, 23, 42, 0.14);
+}
+
+.sidesa-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.14);
+    padding-right: 10px;
+}
+
+.sidesa-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 16px;
+    border-bottom: none;
+    text-decoration: none !important;
+    background: transparent;
+    flex: 1;
+    min-width: 0;
+}
+
+.sidesa-sidebar-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.sidesa-sidebar-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sidesa-sidebar-mobile-meta {
+    padding: 12px 12px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidesa-sidebar-user-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    margin-bottom: 8px;
+}
+
+.sidesa-sidebar-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sidesa-amber);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sidesa-sidebar-user-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.sidesa-sidebar-user-role {
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sidesa-sidebar-site-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 40px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    margin-bottom: 6px;
+}
+
+.sidesa-sidebar-site-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sidesa-brand-link img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 3px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sidesa-brand-title {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+    display: block;
+}
+
+.sidesa-brand-sub {
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 600;
+    display: block;
+    margin-top: 1px;
+}
+
+.sidesa-sidebar .nav-header {
+    color: rgba(203, 213, 225, 0.68) !important;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px 14px 5px !important;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link {
+    color: rgba(241, 245, 249, 0.86) !important;
+    border-radius: 8px;
+    margin: 2px 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.18s ease;
+    width: auto;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link .nav-icon {
+    color: rgba(203, 213, 225, 0.8);
+    font-size: 14px;
+    margin-right: 8px;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.11) !important;
+    color: #ffffff !important;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link:hover .nav-icon {
+    color: #fbbf24;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link.active {
+    background: var(--sidesa-amber) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link.active .nav-icon {
+    color: #ffffff !important;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link .right.badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+}
+
+/* Uniform NIK & No. KK Typography */
+.sidesa-id-num {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+}
+
+/* Uniform Admin Form & Detail Cards */
+.sidesa-form-card {
+    max-width: 960px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--sidesa-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(15, 29, 53, 0.04);
+}
+
+.sidesa-form-card .card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 16px 22px;
+}
+
+.sidesa-form-card .card-body {
+    padding: 22px;
+}
+
+.sidesa-form-card label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.sidesa-form-card .card-footer {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Auto-Card Polish for Legacy Create / Edit Forms (.col-md-10.mx-auto) */
+.content-wrapper > .col-md-10.mx-auto {
+    max-width: 960px;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.content-wrapper > .col-md-10.mx-auto > form {
+    background: #ffffff;
+    border: 1px solid var(--sidesa-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(15, 29, 53, 0.04);
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.content-wrapper > .col-md-10.mx-auto > form > .card-body {
+    padding: 24px 26px;
+}
+
+.content-wrapper > .col-md-10.mx-auto label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.content-wrapper > .col-md-10.mx-auto button[type="submit"] {
+    padding: 9px 20px;
+    font-weight: 700;
+}
+
+/* Global Polish for ALL Admin & Karang Taruna CRUD Pages */
+.card {
+    border: 1px solid var(--sidesa-border);
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(15, 29, 53, 0.04);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 15px 20px;
+}
+
+.card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--sidesa-navy);
+    margin: 0;
+    float: none !important;
+    display: block;
+}
+
+.table thead th {
+    background-color: #f8fafc !important;
+    color: var(--sidesa-navy) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle !important;
+    font-size: 13.5px;
+    color: #334155;
+    padding: 12px 14px;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.btn {
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.btn-xs {
+    padding: 0.28rem 0.6rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    border-radius: 7px;
+}
+
+.btn-primary {
+    background-color: var(--sidesa-navy);
+    border-color: var(--sidesa-navy);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--sidesa-navy-dark);
+    border-color: var(--sidesa-navy-dark);
+}
+
+.btn-amber {
+    background-color: var(--sidesa-amber);
+    border-color: var(--sidesa-amber);
+    color: #ffffff !important;
+}
+
+.btn-amber:hover {
+    background-color: var(--sidesa-amber-hover);
+    border-color: var(--sidesa-amber-hover);
+    color: #ffffff !important;
+}
+
+.form-control {
+    border-radius: 8px;
+    border-color: #cbd5e1;
+}
+
+.form-control:focus {
+    border-color: var(--sidesa-navy);
+    box-shadow: 0 0 0 0.15rem rgba(27, 54, 93, 0.15);
+}
+
+/* Dashboard Hero & KPI Cards */
+.sidesa-welcome-banner {
+    background: linear-gradient(135deg, var(--sidesa-navy) 0%, var(--sidesa-navy-light) 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(27, 54, 93, 0.18);
+}
+
+.sidesa-welcome-banner::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(217, 119, 6, 0.18);
+}
+
+.sidesa-welcome-banner h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: #ffffff;
+}
+
+.sidesa-welcome-banner p {
+    margin: 0;
+    color: rgba(241, 245, 249, 0.88);
+    font-size: 14px;
+}
+
+.sidesa-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+}
+
+.sidesa-quick-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+
+.sidesa-quick-btn:hover {
+    background: var(--sidesa-amber);
+    border-color: var(--sidesa-amber);
+    transform: translateY(-1px);
+}
+
+.sidesa-kpi-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid var(--sidesa-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    text-decoration: none !important;
+    color: var(--sidesa-text) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.sidesa-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(27, 54, 93, 0.1);
+    border-color: #cbd5e1;
+}
+
+.sidesa-kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Harmonized 3-tone semantic KPI palette (Navy, Burnt Amber, Slate) */
+.kpi-navy,
+.kpi-sky { background: #eff6ff; color: #1b365d; }
+.kpi-amber { background: #fef3c7; color: #b45309; }
+.kpi-emerald,
+.kpi-indigo,
+.kpi-teal,
+.kpi-rose,
+.kpi-slate { background: #f1f5f9; color: #334155; }
+
+.sidesa-kpi-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sidesa-muted);
+    display: block;
+    line-height: 1.2;
+}
+
+.sidesa-kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--sidesa-navy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    display: block;
+    margin-top: 2px;
+}
+
+.sidesa-kpi-sub {
+    font-size: 11.5px;
+    color: var(--sidesa-muted);
+    display: block;
+    margin-top: 2px;
+}
+
+/* Horizontal Scrollable Admin Tables */
+.sidesa-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sidesa-table-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+.sidesa-table-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.sidesa-table-scroll::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+
+.sidesa-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--sidesa-navy);
+}
+
+.sidesa-table-scroll table {
+    min-width: 1050px;
+    margin-bottom: 0;
+}
+
+.sidesa-table-scroll table th,
+.sidesa-table-scroll table td {
+    white-space: nowrap;
+}
+
+.sidesa-table-scroll table td.wrap-cell {
+    white-space: normal;
+    min-width: 180px;
+    max-width: 260px;
+}
+
+.sidesa-action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+
+.sidesa-action-group form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.sidesa-action-group .btn {
+    padding: 4px 9px;
+    font-size: 12px;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.sidesa-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f0fdf4;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.18s ease;
+}
+
+.sidesa-wa-btn:hover {
+    background: #16a34a;
+    color: #ffffff !important;
+    border-color: #16a34a;
+}
+
+/* Review Modal Styles */
+.review-section-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--sidesa-navy);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.review-section-title i {
+    color: var(--sidesa-amber);
+}
+
+.review-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.review-info-item small {
+    display: block;
+    font-size: 11px;
+    color: var(--sidesa-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.review-info-item span {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--sidesa-text);
+    word-break: break-word;
+}
+
+.review-check-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.review-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #334155;
+    font-weight: 500;
+}
+
+.review-check-item:last-child {
+    margin-bottom: 0;
+}
+
+.review-check-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--sidesa-navy);
+    flex-shrink: 0;
+}
+
+/* Status Pill Badges */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.status-approve { background: #dcfce7; color: #166534; }
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-cancel { background: #fee2e2; color: #991b1b; }
+
+@media (max-width: 575px) {
+    .review-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Footer */
+.main-footer.sidesa-footer {
+    background: #ffffff;
+    border-top: 1px solid var(--sidesa-border);
+    color: var(--sidesa-muted);
+    font-size: 13px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Karang Taruna Dashboard Warm Amber Date Tile */
+.sidesa-kt-date-tile {
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    min-width: 54px;
+    padding: 7px 6px;
+    text-align: center;
+    flex-shrink: 0;
+    line-height: 1.1;
+}
+
+.sidesa-kt-date-day {
+    font-size: 17px;
+    font-weight: 800;
+    color: #92400e;
+    font-variant-numeric: tabular-nums;
+}
+
+.sidesa-kt-date-month {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--sidesa-amber);
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+@media (max-width: 767px) {
+    .content-wrapper {
+        padding: 14px 12px 28px;
+    }
+
+    .sidesa-user-pill {
+        display: none;
+    }
+
+    .sidesa-sidebar-toggle,
+    .sidesa-notif-btn,
+    .sidesa-logout-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .sidesa-sidebar .nav-sidebar .nav-link {
+        min-height: 44px;
+    }
+
+    .sidesa-welcome-banner {
+        padding: 20px 18px;
+        border-radius: 14px;
+    }
+
+    .sidesa-welcome-banner h2 {
+        font-size: 19px;
+    }
+
+    .sidesa-quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .sidesa-quick-btn {
+        justify-content: center;
+        min-height: 42px;
+        font-size: 12.5px;
+    }
+
+    .content-wrapper input:not([type="checkbox"]):not([type="radio"]),
+    .content-wrapper select,
+    .content-wrapper textarea {
+        font-size: 16px !important;
+        min-height: 44px;
+    }
+
+    .sidesa-form-card .card-body,
+    .content-wrapper > .col-md-10.mx-auto > form > .card-body {
+        padding: 18px 16px;
+    }
+
+    .sidesa-form-card .card-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .sidesa-form-card .card-footer .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .pagination .page-link {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Native Bootstrap 5 Admin Shell Layout */
+:root {
+    --sidesa-sidebar-w: 256px;
+}
+
+.sidesa-admin-body,
+.sidesa-admin-wrapper {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+.sidesa-admin-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-wrapper .card,
+.content-wrapper .card-body,
+.content-wrapper .table-responsive,
+.content-wrapper canvas {
+    max-width: 100% !important;
+    min-width: 0;
+}
+
+.main-sidebar.sidesa-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidesa-sidebar-w);
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transition: transform 0.22s ease;
+}
+
+.sidesa-sidebar .sidebar {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+}
+
+.sidesa-sidebar .nav-sidebar .nav-link .nav-icon {
+    width: 18px;
+    text-align: center;
+    margin-right: 0;
+    flex-shrink: 0;
+}
+
+.main-header.sidesa-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    margin-left: var(--sidesa-sidebar-w);
+    transition: margin-left 0.22s ease;
+}
+
+.content-wrapper {
+    margin-left: var(--sidesa-sidebar-w);
+    flex: 1;
+    min-width: 0;
+    transition: margin-left 0.22s ease;
+}
+
+.main-footer.sidesa-footer {
+    margin-left: var(--sidesa-sidebar-w);
+    transition: margin-left 0.22s ease;
+}
+
+body.sidebar-collapsed .main-sidebar.sidesa-sidebar {
+    transform: translateX(-100%);
+}
+
+body.sidebar-collapsed .main-header.sidesa-navbar,
+body.sidebar-collapsed .content-wrapper,
+body.sidebar-collapsed .main-footer.sidesa-footer {
+    margin-left: 0;
+}
+
+.sidesa-sidebar-toggle,
+.sidesa-notif-btn {
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 8px;
+    border: 1px solid var(--sidesa-border);
+    background: #ffffff;
+    color: var(--sidesa-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidesa-sidebar-toggle:hover,
+.sidesa-notif-btn:hover {
+    background: #eff6ff;
+    color: var(--sidesa-navy);
+}
+
+.sidesa-admin-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.54);
+    z-index: 1035;
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .main-sidebar.sidesa-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .main-header.sidesa-navbar,
+    .content-wrapper,
+    .main-footer.sidesa-footer {
+        margin-left: 0;
+    }
+
+    body.sidebar-mobile-open .main-sidebar.sidesa-sidebar {
+        transform: translateX(0);
+    }
+
+    body.sidebar-mobile-open .sidesa-admin-backdrop {
+        display: block;
+    }
+}
+
+/* Bootstrap 5 Component Harmonization for Existing Admin Views */
+.card {
+    margin-bottom: 1.25rem;
+}
+
+.card-title {
+    margin-bottom: 0;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.btn-xs {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    border-radius: 0.35rem;
+}
+
+.font-weight-bold { font-weight: 700 !important; }
+.text-right { text-align: right !important; }
+.text-left { text-align: left !important; }
+.float-right { float: right !important; }
+.mr-1 { margin-right: 0.25rem !important; }
+.mr-2 { margin-right: 0.5rem !important; }
+.ml-1 { margin-left: 0.25rem !important; }
+.ml-2 { margin-left: 0.5rem !important; }
+.badge-primary { background-color: var(--sidesa-navy) !important; color: #ffffff !important; }
+.badge-secondary { background-color: #475569 !important; color: #ffffff !important; }
+.badge-success { background-color: #15803d !important; color: #ffffff !important; }
+.badge-warning { background-color: #fef3c7 !important; color: #92400e !important; }
+.badge-danger { background-color: #b91c1c !important; color: #ffffff !important; }
+.badge-info { background-color: #0369a1 !important; color: #ffffff !important; }
+.badge-light { background-color: #f1f5f9 !important; color: #334155 !important; }
+
+.btn-amber {
+    background-color: var(--sidesa-amber);
+    border-color: var(--sidesa-amber);
+    color: #ffffff;
+}
+
+.btn-amber:hover {
+    background-color: var(--sidesa-amber-hover);
+    border-color: var(--sidesa-amber-hover);
+    color: #ffffff;
+}
+
+@media (min-width: 768px) {
+    .text-md-right { text-align: right !important; }
+}
+
+@media (min-width: 992px) {
+    .text-lg-right { text-align: right !important; }
+}

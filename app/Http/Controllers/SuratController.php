@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AparaturDesa;
+use App\Models\KepalaDesa;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
@@ -27,21 +29,20 @@ class SuratController extends Controller
         $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
         $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
 
-        if ($status) {
-            $surat = Surat::where('status', $status)->paginate(15);
-        } else {
-            $surat = Surat::orderBy('id', 'desc')->paginate(20);
+        $query = Surat::with('user')->orderBy('id', 'desc');
+        if ($status && in_array($status, ['Pending', 'Approve', 'Cancel'], true)) {
+            $query->where('status', $status);
         }
 
-        $cari = $request->get('keyword');
-        if ($cari) {
-            if ($status) {
-                $suratusaha = Surat::where('nik', 'LIKE', "%$cari%")->where('status', $status)->paginate(15);
-            } else {
-                $suratusaha = Surat::where('nik', 'LIKE', "%$cari%")->paginate(15);
-            }
-
+        $cari = trim((string) $request->get('keyword', ''));
+        if ($cari !== '') {
+            $query->where(function ($q) use ($cari) {
+                $q->where('nik', 'LIKE', "%{$cari}%")
+                  ->orWhere('nama', 'LIKE', "%{$cari}%");
+            });
         }
+
+        $surat = $query->paginate(15)->withQueryString();
 
         return view('surat.index', compact('surat', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
     }
@@ -88,7 +89,7 @@ class SuratController extends Controller
             $surat->pilihsurat = $request->get('pilihsurat');
             $surat->permohonan = $request->get('permohonan');
             $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Cancel';
+            $surat->status = 'Pending';
             $surat->user_id = Auth::user()->id;
             $surat->is_read = false;
             $surat->save();
@@ -108,7 +109,7 @@ class SuratController extends Controller
 
             $surat->permohonan = $request->get('permohonan');
             $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Cancel';
+            $surat->status = 'Pending';
             $surat->user_id = Auth::user()->id;
             $surat->is_read = false;
             $surat->save();
@@ -179,13 +180,16 @@ class SuratController extends Controller
     public function cetak_surat($id)
     {
         $surat = Surat::FindOrFail($id);
+        $kepalaDesa = KepalaDesa::orderBy('id')->first();
+        $jabatanKades = AparaturDesa::where('posisi', 'kepala_desa')->where('is_active', true)->value('jabatan') ?? 'Pj. Kepala Desa';
 
-        // if ($surat_KeteranganDomisili->ttd) {
-        //     $ttd = public_path('storage/' . $surat_KeteranganDomisili->ttd);
+        $pdf = Pdf::loadview('surat.cetak', [
+            'surat' => $surat,
+            'kepalaDesa' => $kepalaDesa,
+            'jabatanKades' => $jabatanKades,
+        ])->setPaper('a4', 'portrait');
 
-        $pdf = Pdf::loadview('surat.cetak', ['surat' => $surat]);
-
-        return $pdf->stream('surat_keterangan_domisili.pdf');
+        return $pdf->stream('surat_keterangan_tidak_mampu.pdf');
     }
 
     public function upload(Request $request)

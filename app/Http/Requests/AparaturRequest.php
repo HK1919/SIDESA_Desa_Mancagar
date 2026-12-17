@@ -2,27 +2,26 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AparaturDesa;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AparaturRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'gambar_struktur' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'nama' => ['required', 'string', 'max:120'],
+            'jabatan' => ['required', 'string', 'max:120'],
+            'posisi' => ['required', Rule::in(array_keys(AparaturDesa::POSISI_OPTIONS))],
+            'urutan' => ['required', 'integer', 'min:1', 'max:99'],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 }

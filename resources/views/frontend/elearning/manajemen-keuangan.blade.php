@@ -9,11 +9,11 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="article-header"
-                        style="background: linear-gradient(135deg, #5dade2, #58d68d); padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #fff;">
-                        <img src="{{ asset('constra/images/icon/money.png') }}" alt="Financial Icon"
-                            style="width: 60px; margin-bottom: 10px; background-color: #ffffff; padding: 10px; border-radius: 50%;">
-                        <h2 class="title">Manajemen Keuangan Cerdas untuk Rumah Tangga</h2>
-                        <p style="font-size: 18px;">Kunci Kesejahteraan dan Keberlanjutan Ekonomi Keluarga</p>
+                        style="background: #1b365d; border-top: 4px solid #b45309; padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #ffffff;">
+                        <img src="{{ asset('constra/images/icon/money.png') }}" alt="Ikon Manajemen Keuangan"
+                            style="width: 60px; margin: 0 auto 12px; background-color: #ffffff; padding: 10px; border-radius: 10px;">
+                        <h1 class="title" style="color: #ffffff; margin: 0 0 8px;">Manajemen Keuangan Cerdas untuk Rumah Tangga</h1>
+                        <p style="font-size: 16px; color: #e2e8f0; margin: 0;">Kunci Kesejahteraan dan Keberlanjutan Ekonomi Keluarga</p>
                     </div>
                 </div>
             </div>
@@ -95,7 +95,7 @@
                         <div class="panel panel-default">
                             <div class="panel-heading">
                                 <h4 class="panel-title">
-                                    <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
+                                    <a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapseOne">
                                         <i class="fa fa-calculator"></i> Perencanaan Anggaran Bulanan
                                     </a>
                                 </h4>
@@ -120,7 +120,7 @@
                         <div class="panel panel-default">
                             <div class="panel-heading">
                                 <h4 class="panel-title">
-                                    <a data-toggle="collapse" data-parent="#accordion" href="#collapseTwo"
+                                    <a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapseTwo"
                                         class="collapsed">
                                         <i class="fa fa-money"></i> Pengelolaan Laba Usaha (Jika Ada)
                                     </a>
@@ -144,7 +144,7 @@
                         <div class="panel panel-default">
                             <div class="panel-heading">
                                 <h4 class="panel-title">
-                                    <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree"
+                                    <a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapseThree"
                                         class="collapsed">
                                         <i class="fa fa-shield"></i> Strategi Mengendalikan Biaya
                                     </a>

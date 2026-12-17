@@ -20,7 +20,7 @@ class checkuser
             return redirect('/login');
         }
 
-        if (in_array(Auth::user()->level, ['admin', 'karangtaruna', 'user'], true)) {
+        if (in_array(Auth::user()->level, ['admin', 'karangtaruna'], true)) {
             return $next($request);
         }
 

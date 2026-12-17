@@ -1,493 +1,579 @@
-
 @extends('constra_template.master')
 
-
 @section('title')
-    Kontak
+    Data Infografis Penduduk - Desa Mancagar
 @endsection
-{{-- <!-- Theme style -->
-<link rel="stylesheet" href="{{asset('adminlte/dist/css/adminlte.min.css')}}"> --}}
-<!-- Font Awesome -->
-<link rel="stylesheet" href="{{asset('adminlte/plugins/fontawesome-free/css/all.min.css')}}">
-<!-- Ionicons -->
-<link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
 
-<!-- Google Font: Source Sans Pro -->
-<link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+@push('styles')
+<style>
+    .info-section {
+        padding: 55px 0 75px;
+        background: #f8fafc;
+    }
 
+    .info-header {
+        margin-bottom: 36px;
+    }
 
-@section('content')
+    .info-kicker {
+        font-size: 12.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #b45309;
+        margin-bottom: 8px;
+    }
 
+    .info-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1b365d;
+        margin: 0 0 10px;
+    }
 
-<div id="banner-area" class="banner-area" style="background-image:url({{asset('constra/images/banner/satu.jpg')}})">
-    <div class="banner-text">
-       <div class="container">
-          <div class="row">
-             <div class="col-xs-12">
-                <div class="banner-heading">
-                   <h1 class="banner-title">Infografis</h1>
-                   <ol class="breadcrumb">
-                      <li></li>
-                   </ol>
-                </div>
-             </div><!-- Col end -->
-          </div><!-- Row end -->
-       </div><!-- Container end -->
-    </div><!-- Banner text end -->
- </div><!-- Banner area end -->
+    .info-sub {
+        font-size: 14px;
+        color: #475569;
+        max-width: 660px;
+        margin: 0 auto;
+    }
 
+    /* 4 KPI Summary Cards */
+    .info-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 32px;
+    }
 
- <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">Data penduduk desa mancagar</h3>
+    .info-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 2px 10px rgba(15, 29, 53, 0.04);
+    }
 
-      <div class="card-tools">
-        <button type="button" class="btn btn-tool" data-card-widget="collapse">
-          <i class="fas fa-minus"></i>
-        </button>
-        <button type="button" class="btn btn-tool" data-card-widget="remove">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-    </div>
+    .info-kpi-card--amber .info-kpi-icon { background: #fef3c7; color: #b45309; }
+    .info-kpi-card--blue  .info-kpi-icon { background: #eff6ff; color: #1b365d; }
+    .info-kpi-card--rose  .info-kpi-icon { background: #f1f5f9; color: #334155; }
 
-    <!-- /.card-header -->
-    <div class="card-body">
-        <div class="row">
-          <div class="col-md-8">
-            <div class="chart-responsive">
-              <canvas id="pieChart" height="200"></canvas>
-            </div>
-            <!-- ./chart-responsive -->
-          </div>
-          <!-- /.col -->
-          <div class="col-md-4">
-            <ul class="chart-legend clearfix">
-              <li><i class="far fa-circle text-danger"></i> RT 01</li>
-              <li><i class="far fa-circle text-primary"></i> RT 02 </li>
-              <li><i class="far fa-circle text-warning"></i> RT 03</li>
-              <li><i class="far fa-circle text" style="color:#4BC0C0"></i> RT 04 </li>
-              <li><i class= "far fa-circle --purple" style="color:#9966FF"></i> RT 05 </li>
-              <li><i class="far fa-circle " style="color:#FF9F40"></i> RT 06 </li>
-              <li><i class="far fa-circle " style="color:#7FFF00"></i> RT 07 </li>
-            </ul>
-          </div>
-          <!-- /.col -->
-        </div>
-        <!-- /.row -->
-      </div>
-      {{-- <!-- /.card-body -->
-      <div class="card-footer p-0">
-        <ul class="nav nav-pills flex-column">
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 01-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt01LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 01-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt01P }}
-              </span>
-            </a>
-          </li>
+    .info-kpi-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #1b365d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 02-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt02LK }}</span>
-            </a>
-          </li>
+    .info-kpi-card--amber .info-kpi-icon { background: #fef3c7; color: #b45309; }
+    .info-kpi-card--blue  .info-kpi-icon { background: #e0f2fe; color: #0369a1; }
+    .info-kpi-card--rose  .info-kpi-icon { background: #ffe4e6; color: #be123c; }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 02-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt02P }}
-              </span>
-            </a>
-          </li>
+    .info-kpi-num {
+        font-size: 26px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 03-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt03LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 03-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt03P }}
-              </span>
-            </a>
-          </li>
+    .info-kpi-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #475569;
+        margin-top: 2px;
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 04-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt04LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 04-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt04P }}
-              </span>
-            </a>
-          </li>
+    .info-kpi-pct {
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        margin-top: 3px;
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 05-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt05LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 05-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt05P }}
-              </span>
-            </a>
-          </li>
+    /* Chart Cards */
+    .info-chart-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 24px 26px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 06-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt06LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 06-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt06P }}
-              </span>
-            </a>
-          </li>
+    .info-chart-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+    }
 
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 07-LAKI-LAKI
-              <span class="float-right text-danger">
-                <i class="fas fa-arrow-down text-sm"></i>
-                {{ $rt07LK }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              RT 07-PEREMPUAN
-              <span class="float-right text-success">
-                <i class="fas fa-arrow-up text-sm"></i>{{ $rt07P }}
-              </span>
-            </a>
-          </li>
+    .info-chart-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: #1b365d;
+        margin: 0;
+    }
 
-        </ul>
-      </div>
-      <!-- /.footer -->
+    .info-chart-tag {
+        font-size: 11px;
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
 
-    </div> --}}
+    .info-chart-wrap {
+        position: relative;
+        width: 100%;
+        height: 290px;
+    }
 
-    <!-- /.card -->
+    .info-chart-wrap--sm {
+        height: 250px;
+    }
 
-    <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Data Pendidikan desa mancagar</h3>
+    .info-breakdown-list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 12px;
+    }
 
-          <div class="card-tools">
-            <button type="button" class="btn btn-tool" data-card-widget="collapse">
-              <i class="fas fa-minus"></i>
-            </button>
-            <button type="button" class="btn btn-tool" data-card-widget="remove">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        </div>
+    .info-breakdown-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 2px;
+        font-size: 13px;
+        color: #334155;
+        border-bottom: 1px dashed #e2e8f0;
+    }
 
-        <!-- /.card-header -->
+    .info-breakdown-list li:last-child {
+        border-bottom: none;
+    }
 
-        <div class="card-body">
-            <div class="row">
-              <div class="col-md-8">
-                <div class="chart-responsive">
-                  <canvas id="pieCharts" height="230"></canvas>
-                </div>
-                <!-- ./chart-responsive -->
-              </div>
-              <!-- /.col -->
-              <div class="col-md-4">
-                <ul class="chart-legend clearfix">
-                  <li><i class="far fa-circle text-danger"></i> Belum Sekolah</li>
-                  <li><i class="far fa-circle text-primary"></i> Tidak pernah sekolah </li>
-                  <li><i class="far fa-circle text-warning"></i> Belum tamat SD</li>
-                  <li><i class="far fa-circle text-info"></i>Tamat SD</li>
-                  <li><i class="far fa-circle " style="color:#9966FF"></i>Tamat SLTP</li>
-                  <li><i class="far fa-circle " style="color:#FF9F40"></i>Tamat SLTA</li>
-                  <li><i class="far fa-circle " style="color:#7FFFD4"></i>Tamat S1</li>
-                </ul>
-              </div>
-              <!-- /.col -->
-            </div>
-            <!-- /.row -->
-          </div>
-          <!-- /.card-body -->
-          </div>
-          <!-- /.footer -->
+    .info-breakdown-val {
+        font-weight: 700;
+        color: #1b365d;
+    }
 
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">Data pekerjaan penduduk desa mancagar</h3>
+    .info-breakdown-pct {
+        font-size: 11.5px;
+        color: #475569;
+        margin-left: 6px;
+        font-weight: 600;
+    }
 
-              <div class="card-tools">
-                <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                  <i class="fas fa-minus"></i>
-                </button>
-                <button type="button" class="btn btn-tool" data-card-widget="remove">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-            </div>
+    .info-rt-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 13px;
+    }
 
-            <!-- /.card-header -->
-            <div class="card-body">
-                <div class="row">
-                  <div class="col-md-8">
-                    <div class="chart-responsive">
-                      <canvas id="pieChartss" height="200"></canvas>
-                    </div>
-                    <!-- ./chart-responsive -->
-                  </div>
-                  <!-- /.col -->
-                  <div class="col-md-4">
-                    <ul class="chart-legend clearfix">
-                      <li><i class="far fa-circle text-danger"></i> Buruh Harian Lepas</li>
-                      <li><i class="far fa-circle text-primary"></i> pelajar </li>
-                      <li><i class="far fa-circle text-warning"></i>Wiraswasta</li>
-                      <li><i class="far fa-circle text" style="color:#4BC0C0"></i>Mengrs Rmh Tangga</li>
-                      <li><i class= "far fa-circle --purple" style="color:#9966FF"></i>Buruh Harian Lepas</li>
-                      <li><i class="far fa-circle " style="color:#FF9F40"></i> Perangkat Desa </li>
-                      <li><i class="far fa-circle " style="color:#7FFF00"></i> Belum Bekerja </li>
-                      <li><i class="far fa-circle " style="color:#808000"></i> Karyawan Swasta </li>
-                    </ul>
-                  </div>
-                  <!-- /.col -->
-                </div>
-                <!-- /.row -->
-              </div>
-              <!-- /.card-body -->
+    .info-rt-table th,
+    .info-rt-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: center;
+    }
 
-              <div class="card">
-                <div class="card-header">
-                  <h3 class="card-title">Data Status penduduk desa mancagar</h3>
+    .info-rt-table th {
+        background: #f8fafc;
+        color: #1b365d;
+        font-weight: 700;
+    }
 
-                  <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                      <i class="fas fa-minus"></i>
-                    </button>
-                    <button type="button" class="btn btn-tool" data-card-widget="remove">
-                      <i class="fas fa-times"></i>
-                    </button>
-                  </div>
-                </div>
+    .info-rt-table td:first-child,
+    .info-rt-table th:first-child {
+        text-align: left;
+    }
 
-                <!-- /.card-header -->
-                <div class="card-body">
-                    <div class="row">
-                      <div class="col-md-8">
-                        <div class="chart-responsive">
-                          <canvas id="pieChartsss" height="200"></canvas>
-                        </div>
-                        <!-- ./chart-responsive -->
-                      </div>
-                      <!-- /.col -->
-                      <div class="col-md-4">
-                        <ul class="chart-legend clearfix">
-                          <li><i class="far fa-circle text-danger"></i> Kawin</li>
-                          <li><i class="far fa-circle text-primary"></i> Blm Kawin </li>
-                          <li><i class="far fa-circle text-warning"></i>Janda/Duda</li>
-                        </ul>
-                      </div>
-                      <!-- /.col -->
-                    </div>
-                    <!-- /.row -->
-                  </div>
-                  <!-- /.card-body -->
+    @media (max-width: 991px) {
+        .info-kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
 
-        </div>
-
-
-
- @endsection
-
- @push('script')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var ctx = document.getElementById('pieChart').getContext('2d');
-    var data = {
-        labels: ['RT 01', 'RT 02','RT 03','RT 04','RT 05','RT 06','RT 07'],
-        datasets: [{
-            data: [{{$rt01}}, {{$rt02}},{{$rt03}},{{ $rt04}},
-                {{ $rt05 }},{{ $rt06 }},{{$rt07}}
-            ],
-            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40','#7FFF00'],
-            hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40','#7FFF00']
-        }]
-    };
-    var options = {
-        responsive: true,
-        maintainAspectRatio: false
-    };
-    new Chart(ctx, {
-        type: 'pie',
-        data: data,
-        options: options
-    });
-});
-
-
-document.addEventListener('DOMContentLoaded', function() {
-    var ctx = document.getElementById('pieCharts').getContext('2d');
-    var data = {
-        labels: ['Belum sekolah', 'Tidak pernah sekolah', 'Belum tamat SD', 'Tamat SD', 'Tamat SLTP', 'Tamat SLTA', 'Tamat S1'],
-        datasets: [{
-            data: [{{ $blm_sklh }}, {{  $tdk_prnh_sklh }},{{  $blm_tamat_sd }},{{ $tamat_sd }}, {{ $tamat_sltp }}, {{ $tamat_slta }},{{ $tamat_s1 }}],
-            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#7FFFD4'],
-            hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#7FFFD4']
-        }]
-    };
-    var options = {
-        responsive: true,
-        maintainAspectRatio: false
-    };
-    new Chart(ctx, {
-        type: 'pie',
-        data: data,
-        options: options
-    });
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-    var ctx = document.getElementById('pieChartss').getContext('2d');
-    var data = {
-        labels: ['Buruh Harian Lepas', 'pelajar','Wiraswasta','Mengrs Rmh Tangga','Buruh Harian Lepas','Perangkat Desa','Belum Bekerja','Karyawan Swasta'],
-        datasets: [{
-            data: [{{$brh_h_lepas}}, {{$pelajar }},{{$wiraswasta }},{{  $m_rmh_tangga}},
-                {{  $b_harian_lepas }},{{ $perangkat_desa }},{{$belum_bekerja}},{{ $karyawan_swasta}}
-            ],
-            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40','#7FFF00','#808000'],
-            hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40','#7FFF00','#808000']
-        }]
-    };
-    var options = {
-        responsive: true,
-        maintainAspectRatio: false
-    };
-    new Chart(ctx, {
-        type: 'pie',
-        data: data,
-        options: options
-    });
-});
-
-
-document.addEventListener('DOMContentLoaded', function() {
-    var ctx = document.getElementById('pieChartsss').getContext('2d');
-    var data = {
-        labels: ['Kawin', 'Blm Kawin','Janda/Duda'],
-        datasets: [{
-            data: [{{$kawin}}, {{$blm_kawin }},{{$jandud }}
-            ],
-            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
-            hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
-        }]
-    };
-    var options = {
-        responsive: true,
-        maintainAspectRatio: false
-    };
-    new Chart(ctx, {
-        type: 'pie',
-        data: data,
-        options: options
-    });
-});
-
-</script>
-
-<!-- jQuery -->
-<script src="{{asset('adminlte/plugins/jquery/jquery.min.js')}}"></script>
-
-<!-- overlayScrollbars -->
-<script src="{{asset('adminlte/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js')}}"></script>
-<!-- Bootstrap 4 -->
-<script src="{{asset('adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-<!-- AdminLTE App -->
-<script src="{{asset('adminlte/dist/js/adminlte.min.js')}}"></script>
-{{-- <!-- AdminLTE for demo purposes -->
-<script src="{{asset('adminlte/dist/js/demo.js')}}"></script> --}}
-
-<!-- ChartJS -->
-<script src="{{asset('adminlte/plugins/chart.js/Chart.min.js')}}"></script>
-{{-- <script src="{{asset('adminlte/dist/js/pages/dashboard2.js')}}"></script> --}}
-
-<!-- PAGE PLUGINS -->
-<!-- jQuery Mapael -->
-<script src="{{asset('adminlte/plugins/jquery-mousewheel/jquery.mousewheel.js')}}"></script>
-<script src="{{asset('adminlte/plugins/raphael/raphael.min.js')}}"></script>
-<script src="{{asset('adminlte/plugins/jquery-mapael/jquery.mapael.min.js')}}"></script>
-<script src="{{asset('adminlte/plugins/jquery-mapael/maps/usa_states.min.js')}}"></script>
-
-<!-- perbaikan  -->
-<!-- jQuery -->
-<script src="{{asset('adminlte')}}/plugins/jquery/jquery.min.js"></script>
-<!-- jQuery UI 1.11.4 -->
-<script src="{{asset('adminlte')}}/plugins/jquery-ui/jquery-ui.min.js"></script>
-<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<script>
-  $.widget.bridge('uibutton', $.ui.button)
-</script>
-<!-- Bootstrap 4 -->
-<script src="{{asset('adminlte')}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-<!-- ChartJS -->
-<script src="{{asset('adminlte')}}/plugins/chart.js/Chart.min.js"></script>
-<!-- Sparkline -->
-<script src="{{asset('adminlte')}}/plugins/sparklines/sparkline.js"></script>
-<!-- JQVMap -->
-<script src="{{asset('adminlte')}}/plugins/jqvmap/jquery.vmap.min.js"></script>
-<script src="{{asset('adminlte')}}/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
-<!-- jQuery Knob Chart -->
-<script src="{{asset('adminlte')}}/plugins/jquery-knob/jquery.knob.min.js"></script>
-<!-- daterangepicker -->
-<script src="{{asset('adminlte')}}/plugins/moment/moment.min.js"></script>
-<script src="{{asset('adminlte')}}/plugins/daterangepicker/daterangepicker.js"></script>
-<!-- Tempusdominus Bootstrap 4 -->
-<script src="{{asset('adminlte')}}/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
-<!-- Summernote -->
-<script src="{{asset('adminlte')}}/plugins/summernote/summernote-bs4.min.js"></script>
-<!-- overlayScrollbars -->
-<script src="{{asset('adminlte')}}/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-<!-- AdminLTE App -->
-<script src="{{asset('adminlte')}}/dist/js/adminlte.js"></script>
-<!-- AdminLTE for demo purposes -->
-<script src="{{asset('adminlte')}}/dist/js/demo.js"></script>
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-<script src="{{asset('adminlte')}}/dist/js/pages/dashboard.js"></script>
+    @media (max-width: 575px) {
+        .info-kpi-grid {
+            grid-template-columns: 1fr;
+        }
+        .info-chart-card {
+            padding: 18px 16px;
+        }
+    }
+</style>
 @endpush
 
+@section('content')
+<div id="banner-area" class="banner-area" style="background-image:url({{ asset('constra/images/banner/satu.jpg') }})">
+    <div class="banner-text">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="banner-heading">
+                        <h1 class="banner-title">Data Infografis</h1>
+                        <ol class="breadcrumb">
+                            <li><a href="/">Home</a></li>
+                            <li>Profil Desa</li>
+                            <li class="active">Data Infografis</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@php
+    $pctLK = $totalPenduduk > 0 ? round(($totalLK / $totalPenduduk) * 100, 1) : 0;
+    $pctP  = $totalPenduduk > 0 ? round(($totalP / $totalPenduduk) * 100, 1) : 0;
+@endphp
+
+<section class="info-section">
+    <div class="container">
+        <div class="info-header text-center">
+            <div class="info-kicker">Transparansi Data Kependudukan</div>
+            <h2 class="info-title">INFOGRAFIS DEMOGRAFI DESA MANCAGAR</h2>
+            <p class="info-sub">
+                Statistik kependudukan yang dihitung secara otomatis dari basis data terpusat Pemerintah Desa Mancagar menurut RT, jenis kelamin, pendidikan, pekerjaan, dan status perkawinan.
+            </p>
+        </div>
+
+        {{-- 4 Kartu Ringkasan KPI --}}
+        <div class="info-kpi-grid">
+            <div class="info-kpi-card">
+                <div class="info-kpi-icon"><i class="fa fa-users"></i></div>
+                <div>
+                    <div class="info-kpi-num">{{ number_format($totalPenduduk, 0, ',', '.') }}</div>
+                    <div class="info-kpi-label">Total Penduduk</div>
+                    <div class="info-kpi-pct">Tercatat di Basis Data</div>
+                </div>
+            </div>
+            <div class="info-kpi-card info-kpi-card--amber">
+                <div class="info-kpi-icon"><i class="fa fa-home"></i></div>
+                <div>
+                    <div class="info-kpi-num">{{ number_format($totalKK, 0, ',', '.') }}</div>
+                    <div class="info-kpi-label">Kepala Keluarga</div>
+                    <div class="info-kpi-pct">3 Dusun · 3 RW · 7 RT</div>
+                </div>
+            </div>
+            <div class="info-kpi-card info-kpi-card--blue">
+                <div class="info-kpi-icon"><i class="fa fa-male"></i></div>
+                <div>
+                    <div class="info-kpi-num">{{ number_format($totalLK, 0, ',', '.') }}</div>
+                    <div class="info-kpi-label">Laki-Laki</div>
+                    <div class="info-kpi-pct">{{ $pctLK }}% dari total warga</div>
+                </div>
+            </div>
+            <div class="info-kpi-card info-kpi-card--rose">
+                <div class="info-kpi-icon"><i class="fa fa-female"></i></div>
+                <div>
+                    <div class="info-kpi-num">{{ number_format($totalP, 0, ',', '.') }}</div>
+                    <div class="info-kpi-label">Perempuan</div>
+                    <div class="info-kpi-pct">{{ $pctP }}% dari total warga</div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Baris 1: Persebaran RT (col-md-8) & Jenis Kelamin (col-md-4) --}}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="info-chart-card">
+                    <div class="info-chart-head">
+                        <h3 class="info-chart-title">Persebaran Penduduk per RT (RT 01 – RT 07)</h3>
+                        <span class="info-chart-tag">Laki-Laki &amp; Perempuan</span>
+                    </div>
+                    <div class="info-chart-wrap">
+                        <canvas id="chartRT"></canvas>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="info-rt-table">
+                            <thead>
+                                <tr>
+                                    <th>Wilayah</th>
+                                    <th>Laki-Laki</th>
+                                    <th>Perempuan</th>
+                                    <th>Total</th>
+                                    <th>Persentase</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($rtStats as $rt)
+                                    @php $rtPct = $totalPenduduk > 0 ? round(($rt['total'] / $totalPenduduk) * 100, 1) : 0; @endphp
+                                    <tr>
+                                        <td><strong>{{ $rt['label'] }}</strong></td>
+                                        <td>{{ $rt['lk'] }}</td>
+                                        <td>{{ $rt['p'] }}</td>
+                                        <td><strong>{{ $rt['total'] }}</strong></td>
+                                        <td>{{ $rtPct }}%</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-chart-card">
+                    <div class="info-chart-head">
+                        <h3 class="info-chart-title">Komposisi Jenis Kelamin</h3>
+                        <span class="info-chart-tag">Rasio</span>
+                    </div>
+                    <div class="info-chart-wrap info-chart-wrap--sm">
+                        <canvas id="chartGender"></canvas>
+                    </div>
+                    <ul class="info-breakdown-list">
+                        <li>
+                            <span>Laki-Laki</span>
+                            <span>
+                                <span class="info-breakdown-val">{{ $totalLK }}</span>
+                                <span class="info-breakdown-pct">({{ $pctLK }}%)</span>
+                            </span>
+                        </li>
+                        <li>
+                            <span>Perempuan</span>
+                            <span>
+                                <span class="info-breakdown-val">{{ $totalP }}</span>
+                                <span class="info-breakdown-pct">({{ $pctP }}%)</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="info-chart-card">
+                    <div class="info-chart-head">
+                        <h3 class="info-chart-title">Status Perkawinan</h3>
+                        <span class="info-chart-tag">Demografi</span>
+                    </div>
+                    <div class="info-chart-wrap info-chart-wrap--sm">
+                        <canvas id="chartStatus"></canvas>
+                    </div>
+                    <ul class="info-breakdown-list">
+                        @foreach ($statusMap as $label => $cnt)
+                            @php $pct = $totalPenduduk > 0 ? round(($cnt / $totalPenduduk) * 100, 1) : 0; @endphp
+                            <li>
+                                <span>{{ $label }}</span>
+                                <span>
+                                    <span class="info-breakdown-val">{{ $cnt }}</span>
+                                    <span class="info-breakdown-pct">({{ $pct }}%)</span>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {{-- Baris 2: Tingkat Pendidikan (col-md-6) & Jenis Pekerjaan (col-md-6) --}}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-chart-card">
+                    <div class="info-chart-head">
+                        <h3 class="info-chart-title">Tingkat Pendidikan Penduduk</h3>
+                        <span class="info-chart-tag">Distribusi</span>
+                    </div>
+                    <div class="info-chart-wrap">
+                        <canvas id="chartPendidikan"></canvas>
+                    </div>
+                    <ul class="info-breakdown-list">
+                        @foreach ($pendidikanMap as $label => $cnt)
+                            @php $pct = $totalPenduduk > 0 ? round(($cnt / $totalPenduduk) * 100, 1) : 0; @endphp
+                            <li>
+                                <span>{{ $label }}</span>
+                                <span>
+                                    <span class="info-breakdown-val">{{ $cnt }}</span>
+                                    <span class="info-breakdown-pct">({{ $pct }}%)</span>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-chart-card">
+                    <div class="info-chart-head">
+                        <h3 class="info-chart-title">Jenis Pekerjaan Penduduk</h3>
+                        <span class="info-chart-tag">Mata Pencaharian</span>
+                    </div>
+                    <div class="info-chart-wrap">
+                        <canvas id="chartPekerjaan"></canvas>
+                    </div>
+                    <ul class="info-breakdown-list">
+                        @foreach ($pekerjaanMap as $label => $cnt)
+                            @php $pct = $totalPenduduk > 0 ? round(($cnt / $totalPenduduk) * 100, 1) : 0; @endphp
+                            <li>
+                                <span>{{ $label }}</span>
+                                <span>
+                                    <span class="info-breakdown-val">{{ $cnt }}</span>
+                                    <span class="info-breakdown-pct">({{ $pct }}%)</span>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endsection
+
+@push('script')
+<script src="{{ asset('adminlte/plugins/chart.js/Chart.min.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var totalWarga = {{ $totalPenduduk }};
+    var rtLabels = @json(array_column($rtStats, 'label'));
+    var rtLK     = @json(array_column($rtStats, 'lk'));
+    var rtP      = @json(array_column($rtStats, 'p'));
+
+    var pendLabels = @json(array_keys($pendidikanMap));
+    var pendVals   = @json(array_values($pendidikanMap));
+
+    var pekLabels  = @json(array_keys($pekerjaanMap));
+    var pekVals    = @json(array_values($pekerjaanMap));
+
+    var stLabels   = @json(array_keys($statusMap));
+    var stVals     = @json(array_values($statusMap));
+
+    var palette = ['#1b365d', '#d97706', '#0369a1', '#15803d', '#7c3aed', '#be123c', '#0f766e', '#64748b', '#b45309'];
+
+    function pctTooltip(tooltipItem, data) {
+        var ds = data.datasets[tooltipItem.datasetIndex];
+        var val = ds.data[tooltipItem.index] || 0;
+        var pct = totalWarga > 0 ? ((val / totalWarga) * 100).toFixed(1) : '0.0';
+        var lbl = ds.label || data.labels[tooltipItem.index] || '';
+        return lbl + ': ' + val + ' jiwa (' + pct + '%)';
+    }
+
+    // 1. Grouped Bar Chart: Persebaran RT 01 - RT 07
+    new Chart(document.getElementById('chartRT').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: rtLabels,
+            datasets: [
+                { label: 'Laki-Laki', data: rtLK, backgroundColor: '#1b365d', borderRadius: 4 },
+                { label: 'Perempuan', data: rtP,  backgroundColor: '#d97706', borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            legend: { position: 'top' },
+            tooltips: { callbacks: { label: pctTooltip } },
+            scales: {
+                yAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: '#f1f5f9' } }],
+                xAxes: [{ gridLines: { display: false } }]
+            }
+        }
+    });
+
+    // 2. Doughnut Chart: Jenis Kelamin
+    new Chart(document.getElementById('chartGender').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Laki-Laki', 'Perempuan'],
+            datasets: [{
+                data: [{{ $totalLK }}, {{ $totalP }}],
+                backgroundColor: ['#0369a1', '#be123c'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutoutPercentage: 58,
+            legend: { position: 'bottom' },
+            tooltips: { callbacks: { label: pctTooltip } }
+        }
+    });
+
+    // 3. Doughnut Chart: Status Perkawinan
+    new Chart(document.getElementById('chartStatus').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: stLabels,
+            datasets: [{
+                data: stVals,
+                backgroundColor: ['#1b365d', '#d97706', '#15803d', '#64748b'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutoutPercentage: 58,
+            legend: { position: 'bottom' },
+            tooltips: { callbacks: { label: pctTooltip } }
+        }
+    });
+
+    // 4. Horizontal Bar Chart: Pendidikan
+    new Chart(document.getElementById('chartPendidikan').getContext('2d'), {
+        type: 'horizontalBar',
+        data: {
+            labels: pendLabels,
+            datasets: [{
+                label: 'Jumlah Warga',
+                data: pendVals,
+                backgroundColor: pendLabels.map(function (_, i) { return palette[i % palette.length]; })
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            legend: { display: false },
+            tooltips: { callbacks: { label: pctTooltip } },
+            scales: {
+                xAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: '#f1f5f9' } }],
+                yAxes: [{ gridLines: { display: false } }]
+            }
+        }
+    });
+
+    // 5. Horizontal Bar Chart: Pekerjaan
+    new Chart(document.getElementById('chartPekerjaan').getContext('2d'), {
+        type: 'horizontalBar',
+        data: {
+            labels: pekLabels,
+            datasets: [{
+                label: 'Jumlah Warga',
+                data: pekVals,
+                backgroundColor: pekLabels.map(function (_, i) { return palette[(i + 1) % palette.length]; })
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            legend: { display: false },
+            tooltips: { callbacks: { label: pctTooltip } },
+            scales: {
+                xAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: '#f1f5f9' } }],
+                yAxes: [{ gridLines: { display: false } }]
+            }
+        }
+    });
+});
+</script>
+@endpush

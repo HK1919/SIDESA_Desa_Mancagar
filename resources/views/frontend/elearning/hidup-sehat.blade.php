@@ -8,11 +8,11 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="article-header"
-                        style="background: linear-gradient(135deg, #6fa8dc, #76d7c4); padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #fff;">
-                        <img src="{{ asset('constra/images/icon/healthcare.png') }}" alt="PHBS Icon"
-                            style="width: 60px; margin-bottom: 10px; background-color: #ffb6b9; padding: 10px; border-radius: 10px;">
-                        <h2 class="title">Perilaku Hidup Bersih dan Sehat (PHBS)</h2>
-                        <p style="font-size: 18px;">Workshop Kesehatan dan Kebersihan untuk Keluarga</p>
+                        style="background: #1b365d; border-top: 4px solid #b45309; padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #ffffff;">
+                        <img src="{{ asset('constra/images/icon/healthcare.png') }}" alt="Ikon PHBS"
+                            style="width: 60px; margin: 0 auto 12px; background-color: #ffffff; padding: 10px; border-radius: 10px;">
+                        <h1 class="title" style="color: #ffffff; margin: 0 0 8px;">Perilaku Hidup Bersih dan Sehat (PHBS)</h1>
+                        <p style="font-size: 16px; color: #e2e8f0; margin: 0;">Workshop Kesehatan dan Kebersihan untuk Keluarga</p>
                     </div>
                 </div>
             </div>
@@ -251,7 +251,7 @@
                     </ol>
                     <!-- Anda bisa mengganti placeholder ini dengan gambar 7 langkah cuci tangan -->
                     <img src="{{ asset('constra/images/konten/7-langkah-cuci-tangan.png') }}" alt="7 Langkah Cuci Tangan"
-                        class="img-responsive" style="border-radius: 10px;">
+                        class="img-fluid" style="border-radius: 10px;">
                 </div>
             </div>
 

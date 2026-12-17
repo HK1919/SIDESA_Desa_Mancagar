@@ -9,11 +9,11 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="article-header"
-                        style="background: linear-gradient(135deg, #6fa8dc, #76d7c4); padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #fff;">
-                        <img src="{{ asset('constra/images/icon/recycle-sign.png') }}" alt="Waste Management Icon"
-                            style="width: 60px; margin-bottom: 10px; background-color: #61c0bf; padding: 10px; border-radius: 10px;">
-                        <h2 class="title">Pengelolaan Sampah Limbah Rumah Tangga</h2>
-                        <p style="font-size: 18px;">Teknik Praktis Mengelola Sampah untuk Lingkungan yang Bersih</p>
+                        style="background: #1b365d; border-top: 4px solid #b45309; padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #ffffff;">
+                        <img src="{{ asset('constra/images/icon/recycle-sign.png') }}" alt="Ikon Pengelolaan Sampah"
+                            style="width: 60px; margin: 0 auto 12px; background-color: #ffffff; padding: 10px; border-radius: 10px;">
+                        <h1 class="title" style="color: #ffffff; margin: 0 0 8px;">Pengelolaan Sampah Limbah Rumah Tangga</h1>
+                        <p style="font-size: 16px; color: #e2e8f0; margin: 0;">Teknik Praktis Mengelola Sampah untuk Lingkungan yang Bersih</p>
                     </div>
                 </div>
             </div>
@@ -51,7 +51,7 @@
                 <div class="col-md-6">
                     <div class="ts-service-box">
                         <div class="ts-service-image-wrapper">
-                            <img class="img-responsive" src="{{ asset('constra/images/konten/pemilahan-sampah.png') }}"
+                            <img class="img-fluid" src="{{ asset('constra/images/konten/pemilahan-sampah.png') }}"
                                 alt="Pemilahan Sampah">
                         </div>
                         <div class="ts-service-box-info">
@@ -76,7 +76,7 @@
 
                     <div class="ts-service-box">
                         <div class="ts-service-image-wrapper">
-                            <img class="img-responsive" src="{{ asset('constra/images/konten/kerajinan.png') }}"
+                            <img class="img-fluid" src="{{ asset('constra/images/konten/kerajinan.png') }}"
                                 alt="Kerajinan Daur Ulang">
                         </div>
                         <div class="ts-service-box-info">
@@ -101,7 +101,7 @@
                 <div class="col-md-6">
                     <div class="ts-service-box">
                         <div class="ts-service-image-wrapper">
-                            <img class="img-responsive" src="{{ asset('constra/images/konten/kompos.png') }}"
+                            <img class="img-fluid" src="{{ asset('constra/images/konten/kompos.png') }}"
                                 alt="Komposting">
                         </div>
                         <div class="ts-service-box-info">
@@ -125,7 +125,7 @@
 
                     <div class="ts-service-box">
                         <div class="ts-service-image-wrapper">
-                            <img class="img-responsive" src="{{ asset('constra/images/konten/bank-sampah.png') }}"
+                            <img class="img-fluid" src="{{ asset('constra/images/konten/bank-sampah.png') }}"
                                 alt="Bank Sampah">
                         </div>
                         <div class="ts-service-box-info">
@@ -195,11 +195,11 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="article-header"
-                        style="background: linear-gradient(135deg, #f5a623, #f8d030); padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #fff;">
-                        <img src="{{ asset('constra/images/icon/oil.png') }}" alt="Recycle Oil Icon"
-                            style="width: 60px; margin-bottom: 10px; background-color: #ffffff; padding: 10px; border-radius: 50%;">
-                        <h2 class="title">Panduan Lengkap Pemanfaatan Minyak Jelantah</h2>
-                        <p style="font-size: 18px;">Mengubah Limbah Dapur Menjadi Produk Bernilai Guna</p>
+                        style="background: #1b365d; border-top: 4px solid #b45309; padding: 30px 20px; border-radius: 10px; text-align: center; margin-bottom: 40px; color: #ffffff;">
+                        <img src="{{ asset('constra/images/icon/oil.png') }}" alt="Ikon Pemanfaatan Minyak Jelantah"
+                            style="width: 60px; margin: 0 auto 12px; background-color: #ffffff; padding: 10px; border-radius: 10px;">
+                        <h2 class="title" style="color: #ffffff; margin: 0 0 8px;">Panduan Lengkap Pemanfaatan Minyak Jelantah</h2>
+                        <p style="font-size: 16px; color: #e2e8f0; margin: 0;">Mengubah Limbah Dapur Menjadi Produk Bernilai Guna</p>
                     </div>
                 </div>
             </div>
@@ -213,14 +213,14 @@
                     @endphp
                     @if (file_exists($videoPath))
                         <div class="video-container"
-                            style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 50%; margin: 0 auto;">
+                            style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(15, 29, 53, 0.10); width: 100%; max-width: 560px; margin: 0 auto;">
                             <video controls width="100%">
                                 <source src="{{ asset('vidio/Tutorial.mp4') }}" type="video/mp4">
                                 Browser Anda tidak mendukung tag video.
                             </video>
                         </div>
                     @else
-                        <div class="alert alert-warning text-center" style="width: 60%; margin: 0 auto;">
+                        <div class="alert alert-warning text-center" style="width: 100%; max-width: 640px; margin: 0 auto;">
                             Video tutorial belum tersedia. Silakan cek kembali nanti.
                         </div>
                     @endif
@@ -233,17 +233,17 @@
                     <div class="tab-interface">
                         <ul class="nav nav-tabs" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link active" data-toggle="tab" href="#sabunBatang" role="tab">
+                                <a class="nav-link active" data-bs-toggle="tab" href="#sabunBatang" role="tab">
                                     <i class="fa fa-cubes"></i> Sabun Batang
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" data-toggle="tab" href="#sabunCair" role="tab">
+                                <a class="nav-link" data-bs-toggle="tab" href="#sabunCair" role="tab">
                                     <i class="fa fa-tint"></i> Sabun Cair
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" data-toggle="tab" href="#lilinAromaterapi" role="tab">
+                                <a class="nav-link" data-bs-toggle="tab" href="#lilinAromaterapi" role="tab">
                                     <i class="fa fa-fire"></i> Lilin Aromaterapi
                                 </a>
                             </li>

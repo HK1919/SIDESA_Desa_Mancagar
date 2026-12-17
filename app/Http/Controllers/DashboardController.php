@@ -2,112 +2,168 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agenda;
+use App\Models\Agenda_karangtaruna;
 use App\Models\Berita;
+use App\Models\ChatbotFaq;
 use App\Models\Penduduk;
+use App\Models\Product;
 use App\Models\Surat;
 use App\Models\Surat_KeteranganDomisili;
 use App\Models\Surat_KeteranganUsaha;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->get('status');
-        $stats = Cache::remember('dashboard.stats.v1', now()->addMinutes(10), function () {
-            $summary = Penduduk::query()->selectRaw("
-                COUNT(*) as jmlpenduduk,
-                SUM(CASE WHEN hubungan = 'Kpl. Keluarga' THEN 1 ELSE 0 END) as Kpl,
-                SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as P,
-                SUM(CASE WHEN jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as LK,
-                SUM(CASE WHEN rt = '01' THEN 1 ELSE 0 END) as rt01,
-                SUM(CASE WHEN rt = '02' THEN 1 ELSE 0 END) as rt02,
-                SUM(CASE WHEN rt = '03' THEN 1 ELSE 0 END) as rt03,
-                SUM(CASE WHEN rt = '04' THEN 1 ELSE 0 END) as rt04,
-                SUM(CASE WHEN rt = '05' THEN 1 ELSE 0 END) as rt05,
-                SUM(CASE WHEN rt = '06' THEN 1 ELSE 0 END) as rt06,
-                SUM(CASE WHEN rt = '07' THEN 1 ELSE 0 END) as rt07,
-                SUM(CASE WHEN rt = '01' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt01LK,
-                SUM(CASE WHEN rt = '01' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt01P,
-                SUM(CASE WHEN rt = '02' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt02LK,
-                SUM(CASE WHEN rt = '02' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt02P,
-                SUM(CASE WHEN rt = '03' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt03LK,
-                SUM(CASE WHEN rt = '03' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt03P,
-                SUM(CASE WHEN rt = '04' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt04LK,
-                SUM(CASE WHEN rt = '04' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt04P,
-                SUM(CASE WHEN rt = '05' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt05LK,
-                SUM(CASE WHEN rt = '05' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt05P,
-                SUM(CASE WHEN rt = '06' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt06LK,
-                SUM(CASE WHEN rt = '06' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt06P,
-                SUM(CASE WHEN rt = '07' AND jenis_kelamin = 'LK' THEN 1 ELSE 0 END) as rt07LK,
-                SUM(CASE WHEN rt = '07' AND jenis_kelamin = 'P' THEN 1 ELSE 0 END) as rt07P,
-                SUM(CASE WHEN pendidikan = 'Blm Sekolah' THEN 1 ELSE 0 END) as blm_sklh,
-                SUM(CASE WHEN pendidikan = 'Tdk Prnh Sklh' THEN 1 ELSE 0 END) as tdk_prnh_sklh,
-                SUM(CASE WHEN pendidikan = 'Blm Tamat SD' THEN 1 ELSE 0 END) as blm_tamat_sd,
-                SUM(CASE WHEN pendidikan = 'Tamat SD' THEN 1 ELSE 0 END) as tamat_sd,
-                SUM(CASE WHEN pendidikan = 'Tamat SLTP' THEN 1 ELSE 0 END) as tamat_sltp,
-                SUM(CASE WHEN pendidikan = 'Tamat SLTA' THEN 1 ELSE 0 END) as tamat_slta,
-                SUM(CASE WHEN pendidikan = 'Tamat S-1' THEN 1 ELSE 0 END) as tamat_s1,
-                SUM(CASE WHEN pekerjaan = 'Buruh Harian Lepas' THEN 1 ELSE 0 END) as brh_h_lepas,
-                SUM(CASE WHEN pekerjaan = 'pelajar' THEN 1 ELSE 0 END) as pelajar,
-                SUM(CASE WHEN pekerjaan = 'Wiraswasta' THEN 1 ELSE 0 END) as wiraswasta,
-                SUM(CASE WHEN pekerjaan = 'Mengrs Rmh Tangga' THEN 1 ELSE 0 END) as m_rmh_tangga,
-                SUM(CASE WHEN pekerjaan = 'Perangkat Desa' THEN 1 ELSE 0 END) as perangkat_desa,
-                SUM(CASE WHEN pekerjaan = 'Belum Bekerja' THEN 1 ELSE 0 END) as belum_bekerja,
-                SUM(CASE WHEN pekerjaan = 'Karyawan Swasta' THEN 1 ELSE 0 END) as karyawan_swasta,
-                SUM(CASE WHEN status = 'Kawin' THEN 1 ELSE 0 END) as kawin,
-                SUM(CASE WHEN status = 'Blm Kawin' THEN 1 ELSE 0 END) as blm_kawin,
-                SUM(CASE WHEN status = 'Janda/Duda' THEN 1 ELSE 0 END) as jandud
-            ")->first();
+        $user = Auth::user();
+        $isAdmin = $user && $user->isAdmin();
+
+        // Data khusus Karang Taruna (ringkas & fokus ke Berita + Agenda Karang Taruna)
+        if (! $isAdmin) {
+            $totalBerita = Berita::count();
+            $beritaSaya = Berita::where('user_id', $user->id)->count();
+            $totalAgendaKt = Agenda_karangtaruna::count();
+            $agendaKtMendatang = Agenda_karangtaruna::whereDate('tanggal', '>=', now()->toDateString())->count();
+
+            $latestAgendaKt = Agenda_karangtaruna::with('user')
+                ->orderBy('tanggal', 'desc')
+                ->limit(6)
+                ->get();
+
+            $latestBerita = Berita::with('user')
+                ->latest()
+                ->limit(6)
+                ->get();
+
+            return view('dashboard', [
+                'isAdmin' => false,
+                'totalBerita' => $totalBerita,
+                'beritaSaya' => $beritaSaya,
+                'totalAgendaKt' => $totalAgendaKt,
+                'agendaKtMendatang' => $agendaKtMendatang,
+                'latestAgendaKt' => $latestAgendaKt,
+                'latestBerita' => $latestBerita,
+                'surat_ktm' => 0,
+                'surat_ku' => 0,
+                'surat_domisili' => 0,
+                'notifications' => collect(),
+            ]);
+        }
+
+        // Data lengkap & ternormalisasi khusus Admin Desa
+        $stats = Cache::remember('dashboard.stats.v2', now()->addMinutes(5), function () {
+            $rows = Penduduk::query()
+                ->select('hubungan', 'jenis_kelamin', 'rt', 'pendidikan', 'pekerjaan', 'status')
+                ->get();
+
+            $clean = fn ($v) => preg_replace('/\s+/', ' ', trim((string) ($v ?? '')));
+
+            $jmlpenduduk = $rows->count();
+            $kpl = 0;
+            $lk = 0;
+            $p = 0;
+            $rtCounts = ['01' => 0, '02' => 0, '03' => 0, '04' => 0, '05' => 0, '06' => 0, '07' => 0];
+            $pendidikanCounts = [];
+            $pekerjaanCounts = [];
+            $statusCounts = [];
+
+            foreach ($rows as $r) {
+                $hub = strtolower($clean($r->hubungan));
+                if (str_contains($hub, 'kpl') || str_contains($hub, 'kepala')) {
+                    $kpl++;
+                }
+
+                $jk = strtoupper($clean($r->jenis_kelamin));
+                if (in_array($jk, ['L', 'LK', 'LAKI-LAKI', 'LAKI LAKI'])) {
+                    $lk++;
+                } elseif (in_array($jk, ['P', 'PR', 'PEREMPUAN'])) {
+                    $p++;
+                }
+
+                $rtRaw = preg_replace('/\D/', '', $clean($r->rt));
+                $rtKey = str_pad($rtRaw !== '' ? $rtRaw : '01', 2, '0', STR_PAD_LEFT);
+                if (array_key_exists($rtKey, $rtCounts)) {
+                    $rtCounts[$rtKey]++;
+                }
+
+                // Normalisasi Pendidikan
+                $pendRaw = strtolower($clean($r->pendidikan));
+                if ($pendRaw === '' || str_contains($pendRaw, 'blm sekolah') || str_contains($pendRaw, 'belum sekolah')) {
+                    $pendLabel = 'Belum Sekolah';
+                } elseif (str_contains($pendRaw, 'tdk prnh') || str_contains($pendRaw, 'tidak pernah')) {
+                    $pendLabel = 'Tidak Sekolah';
+                } elseif (str_contains($pendRaw, 'blm tamat')) {
+                    $pendLabel = 'Belum Tamat SD';
+                } elseif (str_contains($pendRaw, 's-1') || str_contains($pendRaw, 's1') || str_contains($pendRaw, 'sarjana')) {
+                    $pendLabel = 'Sarjana (S1)';
+                } elseif (str_contains($pendRaw, 'd-3') || str_contains($pendRaw, 'd3') || str_contains($pendRaw, 'diploma')) {
+                    $pendLabel = 'Diploma';
+                } elseif (str_contains($pendRaw, 'slta') || str_contains($pendRaw, 'sma') || str_contains($pendRaw, 'smk')) {
+                    $pendLabel = 'SLTA / SMA';
+                } elseif (str_contains($pendRaw, 'sltp') || str_contains($pendRaw, 'smp')) {
+                    $pendLabel = 'SLTP / SMP';
+                } elseif (str_contains($pendRaw, 'sd')) {
+                    $pendLabel = 'Tamat SD';
+                } else {
+                    $pendLabel = ucwords($pendRaw);
+                }
+                $pendidikanCounts[$pendLabel] = ($pendidikanCounts[$pendLabel] ?? 0) + 1;
+
+                // Normalisasi Pekerjaan
+                $pekRaw = strtolower($clean($r->pekerjaan));
+                if ($pekRaw === '' || str_contains($pekRaw, 'belum') || str_contains($pekRaw, 'tidak bekerja')) {
+                    $pekLabel = 'Belum / Tidak Bekerja';
+                } elseif (str_contains($pekRaw, 'mengrs') || str_contains($pekRaw, 'rmh tangga') || str_contains($pekRaw, 'ibu rumah')) {
+                    $pekLabel = 'Mengurus Rumah Tangga';
+                } elseif (str_contains($pekRaw, 'pelajar') || str_contains($pekRaw, 'mahasiswa')) {
+                    $pekLabel = 'Pelajar / Mahasiswa';
+                } elseif (str_contains($pekRaw, 'wiraswasta')) {
+                    $pekLabel = 'Wiraswasta';
+                } elseif (str_contains($pekRaw, 'buruh')) {
+                    $pekLabel = 'Buruh Harian Lepas';
+                } elseif (str_contains($pekRaw, 'karyawan')) {
+                    $pekLabel = 'Karyawan Swasta';
+                } elseif (str_contains($pekRaw, 'petani') || str_contains($pekRaw, 'tani')) {
+                    $pekLabel = 'Petani';
+                } elseif (str_contains($pekRaw, 'perangkat')) {
+                    $pekLabel = 'Perangkat Desa';
+                } else {
+                    $pekLabel = ucwords($pekRaw);
+                }
+                $pekerjaanCounts[$pekLabel] = ($pekerjaanCounts[$pekLabel] ?? 0) + 1;
+
+                // Normalisasi Status Perkawinan
+                $stRaw = strtolower($clean($r->status));
+                if (str_contains($stRaw, 'blm') || str_contains($stRaw, 'belum')) {
+                    $stLabel = 'Belum Kawin';
+                } elseif (str_contains($stRaw, 'janda') || str_contains($stRaw, 'duda') || str_contains($stRaw, 'cerai')) {
+                    $stLabel = 'Cerai / Janda-Duda';
+                } elseif (str_contains($stRaw, 'kawin')) {
+                    $stLabel = 'Kawin';
+                } else {
+                    $stLabel = $stRaw !== '' ? ucwords($stRaw) : 'Lainnya';
+                }
+                $statusCounts[$stLabel] = ($statusCounts[$stLabel] ?? 0) + 1;
+            }
+
+            arsort($pendidikanCounts);
+            arsort($pekerjaanCounts);
+            arsort($statusCounts);
 
             return [
-                'user' => User::count(),
-                'berita' => Berita::count(),
-                'jmlpenduduk' => (int) $summary->jmlpenduduk,
-                'Kpl' => (int) $summary->Kpl,
-                'P' => (int) $summary->P,
-                'LK' => (int) $summary->LK,
-                'rt01' => (int) $summary->rt01,
-                'rt02' => (int) $summary->rt02,
-                'rt03' => (int) $summary->rt03,
-                'rt04' => (int) $summary->rt04,
-                'rt05' => (int) $summary->rt05,
-                'rt06' => (int) $summary->rt06,
-                'rt07' => (int) $summary->rt07,
-                'rt01LK' => (int) $summary->rt01LK,
-                'rt01P' => (int) $summary->rt01P,
-                'rt02LK' => (int) $summary->rt02LK,
-                'rt02P' => (int) $summary->rt02P,
-                'rt03LK' => (int) $summary->rt03LK,
-                'rt03P' => (int) $summary->rt03P,
-                'rt04LK' => (int) $summary->rt04LK,
-                'rt04P' => (int) $summary->rt04P,
-                'rt05LK' => (int) $summary->rt05LK,
-                'rt05P' => (int) $summary->rt05P,
-                'rt06LK' => (int) $summary->rt06LK,
-                'rt06P' => (int) $summary->rt06P,
-                'rt07LK' => (int) $summary->rt07LK,
-                'rt07P' => (int) $summary->rt07P,
-                'blm_sklh' => (int) $summary->blm_sklh,
-                'tdk_prnh_sklh' => (int) $summary->tdk_prnh_sklh,
-                'blm_tamat_sd' => (int) $summary->blm_tamat_sd,
-                'tamat_sd' => (int) $summary->tamat_sd,
-                'tamat_sltp' => (int) $summary->tamat_sltp,
-                'tamat_slta' => (int) $summary->tamat_slta,
-                'tamat_s1' => (int) $summary->tamat_s1,
-                'brh_h_lepas' => (int) $summary->brh_h_lepas,
-                'pelajar' => (int) $summary->pelajar,
-                'wiraswasta' => (int) $summary->wiraswasta,
-                'm_rmh_tangga' => (int) $summary->m_rmh_tangga,
-                'b_harian_lepas' => (int) $summary->brh_h_lepas,
-                'perangkat_desa' => (int) $summary->perangkat_desa,
-                'belum_bekerja' => (int) $summary->belum_bekerja,
-                'karyawan_swasta' => (int) $summary->karyawan_swasta,
-                'kawin' => (int) $summary->kawin,
-                'blm_kawin' => (int) $summary->blm_kawin,
-                'jandud' => (int) $summary->jandud,
+                'jmlpenduduk' => $jmlpenduduk,
+                'Kpl' => $kpl,
+                'LK' => $lk,
+                'P' => $p,
+                'rtCounts' => $rtCounts,
+                'pendidikanCounts' => array_slice($pendidikanCounts, 0, 7, true),
+                'pekerjaanCounts' => array_slice($pekerjaanCounts, 0, 7, true),
+                'statusCounts' => $statusCounts,
             ];
         });
 
@@ -115,15 +171,39 @@ class DashboardController extends Controller
         $jml_sku = Surat_KeteranganUsaha::count();
         $jml_sdm = Surat_KeteranganDomisili::count();
         $all_surat = $jml_sktm + $jml_sku + $jml_sdm;
+
         $surat_ktm = Surat::where('is_read', false)->count();
         $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
         $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications = $this->latestNotifications();
 
-        return view('dashboard', array_merge(
-            $stats,
-            compact('surat_ku', 'surat_ktm', 'surat_domisili', 'notifications', 'all_surat', 'status')
-        ));
+        $totalUser = User::count();
+        $totalBerita = Berita::count();
+        $totalProduk = Product::count();
+        $totalAgendaDesa = Agenda::count();
+        $totalAgendaKt = Agenda_karangtaruna::count();
+        $totalFaq = ChatbotFaq::count();
+
+        $notifications = $this->latestNotifications();
+        $recentSurat = $this->recentSuratQueue();
+
+        return view('dashboard', array_merge($stats, [
+            'isAdmin' => true,
+            'user' => $totalUser,
+            'berita' => $totalBerita,
+            'totalProduk' => $totalProduk,
+            'totalAgendaDesa' => $totalAgendaDesa,
+            'totalAgendaKt' => $totalAgendaKt,
+            'totalFaq' => $totalFaq,
+            'jml_sktm' => $jml_sktm,
+            'jml_sku' => $jml_sku,
+            'jml_sdm' => $jml_sdm,
+            'all_surat' => $all_surat,
+            'surat_ktm' => $surat_ktm,
+            'surat_ku' => $surat_ku,
+            'surat_domisili' => $surat_domisili,
+            'notifications' => $notifications,
+            'recentSurat' => $recentSurat,
+        ]));
     }
 
     private function latestNotifications()
@@ -152,6 +232,71 @@ class DashboardController extends Controller
             )
             ->sortByDesc('created_at')
             ->take(10)
+            ->values();
+    }
+
+    private function recentSuratQueue()
+    {
+        $sktm = Surat::query()
+            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'nama' => $item->nama,
+                'nik' => $item->nik,
+                'jenis' => 'SKTM',
+                'badge_class' => 'badge-info',
+                'status' => $item->status,
+                'is_read' => (bool) $item->is_read,
+                'created_at' => $item->created_at,
+                'index_url' => route('suratindex'),
+                'cetak_url' => route('suratcetak', $item->id),
+            ]);
+
+        $sku = Surat_KeteranganUsaha::query()
+            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'nama' => $item->nama,
+                'nik' => $item->nik,
+                'jenis' => 'SKU',
+                'badge_class' => 'badge-warning',
+                'status' => $item->status,
+                'is_read' => (bool) $item->is_read,
+                'created_at' => $item->created_at,
+                'index_url' => route('surat_keteranganusahaindex'),
+                'cetak_url' => route('surat_keteranganusahacetak', $item->id),
+            ]);
+
+        $domisili = Surat_KeteranganDomisili::query()
+            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'nama' => $item->nama,
+                'nik' => $item->nik,
+                'jenis' => 'Domisili',
+                'badge_class' => 'badge-success',
+                'status' => $item->status,
+                'is_read' => (bool) $item->is_read,
+                'created_at' => $item->created_at,
+                'index_url' => route('surat_keterangandomisiliindex'),
+                'cetak_url' => route('surat_keterangandomisilicetak', $item->id),
+            ]);
+
+        return collect()
+            ->concat($sktm)
+            ->concat($sku)
+            ->concat($domisili)
+            ->sortByDesc('created_at')
+            ->take(6)
             ->values();
     }
 }

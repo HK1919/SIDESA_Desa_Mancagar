@@ -84,10 +84,12 @@ jQuery(function ($) {
 	/*  Main slideshow
 	/* ----------------------------------------------------------- */
 
-	$('#main-slide').carousel({
-		pause: true,
-		interval: 100000,
-	});
+	if ($.fn.carousel) {
+		$('#main-slide').carousel({
+			pause: true,
+			interval: 100000,
+		});
+	}
 
 
 
@@ -357,13 +359,17 @@ jQuery(function ($) {
 
 	// scroll body to 0px on click
 	$('#back-to-top').on('click', function () {
-		$('#back-to-top').tooltip('hide');
+		if ($.fn.tooltip) {
+			$('#back-to-top').tooltip('hide');
+		}
 		$('body,html').animate({
 			scrollTop: 0
 		}, 800);
 		return false;
 	});
 
-	$('#back-to-top').tooltip('hide');
+	if ($.fn.tooltip) {
+		$('#back-to-top').tooltip('hide');
+	}
 
 });

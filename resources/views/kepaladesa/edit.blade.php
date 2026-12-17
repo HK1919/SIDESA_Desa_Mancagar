@@ -1,7 +1,7 @@
 @extends('adminlte.master')
 
 @section('title')
-    Berita
+    Edit Tanda Tangan Kepala Desa
 @endsection
 
 @section('content')
@@ -20,8 +20,8 @@
               </div>
 
                 <div class="form-group">
-                    <label for="exampleInputFile">Gambar Saat Ini</label> <br>
-                    <img style="margin-top:9px;" src="{{asset('storage/' . $kepaladesa->ttd)}}" width="80px">
+                    <label for="exampleInputFile">Tanda Tangan Saat Ini</label> <br>
+                    <img style="margin-top:9px; height: 70px; max-width: 220px; object-fit: contain; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 12px;" src="{{asset('storage/' . $kepaladesa->ttd)}}" alt="TTD {{$kepaladesa->nama_ttd}}">
                     <br> <br>
                     <div class="input-group">
                       <div class="custom-file">

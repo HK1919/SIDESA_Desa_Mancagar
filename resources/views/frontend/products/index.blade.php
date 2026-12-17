@@ -1,121 +1,359 @@
 @extends('constra_template.master')
 
 @section('title')
-    Katalog Produk
+    Katalog Produk Desa - Desa Mancagar
 @endsection
 
 @push('styles')
     <style>
-        .product-hero {
-            background: linear-gradient(135deg, #123456 0%, #1f6a8f 60%, #d96c06 100%);
-            color: #fff;
-            padding: 36px 0;
-            margin-bottom: 28px;
+        .product-catalog-section {
+            padding: 48px 0 70px;
+            background: #f8fafc;
         }
 
-        .product-filter-box {
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            padding: 18px;
-            margin-top: -44px;
+        .product-filter-bar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px 22px;
             margin-bottom: 24px;
-            position: relative;
-            z-index: 2;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .product-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .product-search-input {
+            flex: 1 1 260px;
+            height: 42px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .product-select {
+            flex: 0 1 220px;
+            height: 42px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .product-filter-btn {
+            height: 42px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 8px;
+            background: #1b365d;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        .product-filter-btn:hover {
+            background: #b45309;
+        }
+
+        .product-cat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .product-cat-chip {
+            display: inline-block;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .product-cat-chip:hover,
+        .product-cat-chip.is-active {
+            background: #1b365d;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
         }
 
         .product-card {
-            border: 0;
-            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-            transition: transform .2s ease, box-shadow .2s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .product-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.11);
         }
 
         .product-image-wrap {
             position: relative;
-            height: 220px;
-            background: #f4f7f9;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #f1f5f9;
+            overflow: hidden;
         }
 
         .product-image {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
         }
 
         .product-badges {
             position: absolute;
-            top: 10px;
-            left: 10px;
+            top: 12px;
+            left: 12px;
             display: flex;
+            flex-wrap: wrap;
             gap: 6px;
         }
 
         .product-badge {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             border-radius: 999px;
             padding: 4px 10px;
-            color: #fff;
+            color: #ffffff;
             text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
 
         .badge-featured {
-            background: #d96c06;
+            background: #b45309;
         }
 
         .badge-stock-ok {
-            background: #2f9e44;
+            background: #15803d;
         }
 
         .badge-stock-empty {
-            background: #c92a2a;
+            background: #dc2626;
         }
 
-        .product-price {
-            color: #d96c06;
-            font-size: 20px;
+        .product-card-body {
+            padding: 18px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-cat-tag {
+            display: inline-block;
+            font-size: 11px;
             font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .product-actions .btn {
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #0369a1;
             margin-bottom: 6px;
         }
 
+        .product-card-title {
+            display: block;
+            font-size: 16px;
+            font-weight: 800;
+            color: #1b365d;
+            line-height: 1.38;
+            margin: 0 0 8px;
+            text-decoration: none;
+        }
+
+        .product-card-title:hover {
+            color: #b45309;
+            text-decoration: none;
+        }
+
+        .product-price {
+            color: #b45309;
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.6;
+            margin: 0 0 18px;
+            flex: 1;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-detail-produk {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #f1f5f9;
+            color: #1b365d;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .btn-detail-produk:hover {
+            background: #1b365d;
+            color: #ffffff;
+            border-color: #1b365d;
+            text-decoration: none;
+        }
+
+        .btn-wa-produk {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            border: 1px solid #16a34a;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 0.18s ease;
+        }
+
+        .btn-wa-produk:hover {
+            background: #15803d;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
         .empty-state {
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-            padding: 26px;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 40px 24px;
             text-align: center;
+            color: #475569;
+        }
+
+        @media (max-width: 991px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .product-filter-bar {
+                padding: 16px;
+            }
+            .product-search-input,
+            .product-select,
+            .product-filter-btn {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+            .product-cat-chips {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+            }
+            .product-cat-chip {
+                flex-shrink: 0;
+                min-height: 40px;
+                display: inline-flex;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            .product-actions {
+                flex-direction: column;
+            }
         }
     </style>
 @endpush
 
 @section('content')
-    <section class="product-hero">
-        <div class="container">
-            <h2 style="margin: 0; font-weight: 700;">Katalog Produk Desa</h2>
-            <p style="margin-top: 8px; margin-bottom: 0; opacity: .9;">Pilih produk, cek detail, lalu langsung chat WhatsApp.</p>
-        </div>
-    </section>
-
-    <div class="container" style="padding-bottom: 40px;">
-        <div class="product-filter-box">
-            <form method="GET">
+    <div id="banner-area" class="banner-area" style="background-image:url({{ asset('constra/images/banner/satu.jpg') }})">
+        <div class="banner-text">
+            <div class="container">
                 <div class="row">
-                    <div class="col-md-5" style="margin-bottom: 8px;">
-                        <input type="text" name="q" class="form-control" placeholder="Cari produk..." value="{{ $search }}">
+                    <div class="col-12">
+                        <div class="banner-heading">
+                            <h1 class="banner-title">Katalog Produk Desa</h1>
+                            <ol class="breadcrumb justify-content-center">
+                                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                                <li class="breadcrumb-item active">Produk Desa</li>
+                            </ol>
+                        </div>
                     </div>
-                    <div class="col-md-4" style="margin-bottom: 8px;">
-                        <select name="kategori" class="form-control">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="product-catalog-section">
+        <div class="container">
+            <div class="text-center" style="margin-bottom: 28px;">
+                <div style="font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #b45309; margin-bottom: 6px;">
+                    Ekonomi Kreatif &amp; Koperasi Desa Merah Putih
+                </div>
+                <h2 style="font-size: 28px; font-weight: 800; color: #1b365d; margin: 0 0 8px;">
+                    PRODUK UNGGULAN DESA MANCAGAR
+                </h2>
+                <p style="font-size: 14px; color: #475569; max-width: 640px; margin: 0 auto;">
+                    Produk olahan limbah rumah tangga ramah lingkungan, hasil pertanian lokal, serta camilan dan minuman UMKM warga yang dapat dipesan langsung via WhatsApp.
+                </p>
+            </div>
+
+            <div class="product-filter-bar">
+                <form method="GET" action="{{ route('produk.index') }}">
+                    <div class="product-filter-row">
+                        <input type="text" name="q" class="product-search-input" placeholder="Cari nama produk desa..." value="{{ $search }}">
+                        <select name="kategori" class="product-select">
                             <option value="">Semua Kategori</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->slug }}" {{ $selectedCategory === $category->slug ? 'selected' : '' }}>
@@ -123,69 +361,99 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-md-3">
-                        <button type="submit" class="btn btn-primary btn-block">
+                        <button type="submit" class="product-filter-btn">
                             <i class="fa fa-search"></i> Filter Produk
                         </button>
+                        @if ($search || $selectedCategory)
+                            <a href="{{ route('produk.index') }}" style="font-size: 13px; font-weight: 700; color: #b45309;">Reset</a>
+                        @endif
                     </div>
-                </div>
-            </form>
-        </div>
+                </form>
 
-        <div class="row">
-            @forelse ($products as $product)
-                <div class="col-md-4 mb-4">
-                    <div class="card product-card">
-                        <div class="product-image-wrap">
-                            @if ($product->primaryImage)
-                                <img src="{{ asset('storage/' . $product->primaryImage->path) }}" class="product-image" alt="{{ $product->nama }}">
-                            @else
-                                <img src="{{ asset('site-assets/logoman.png') }}" class="product-image" alt="{{ $product->nama }}">
-                            @endif
-                            <div class="product-badges">
-                                @if ($product->is_featured)
-                                    <span class="product-badge badge-featured">Unggulan</span>
-                                @endif
-                                @if ($product->stok > 0)
-                                    <span class="product-badge badge-stock-ok">Stok {{ $product->stok }}</span>
+                <div class="product-cat-chips">
+                    <a href="{{ route('produk.index', array_filter(['q' => $search])) }}"
+                       class="product-cat-chip {{ empty($selectedCategory) ? 'is-active' : '' }}">
+                        Semua Produk
+                    </a>
+                    @foreach ($categories as $category)
+                        <a href="{{ route('produk.index', array_filter(['kategori' => $category->slug, 'q' => $search])) }}"
+                           class="product-cat-chip {{ $selectedCategory === $category->slug ? 'is-active' : '' }}">
+                            {{ $category->nama }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            @if ($products->isEmpty())
+                <div class="empty-state">
+                    <h4 style="color: #1b365d; margin-top: 0;">Produk tidak ditemukan</h4>
+                    <p style="margin-bottom: 14px;">Belum ada produk yang cocok dengan filter atau kata kunci pencarian Anda.</p>
+                    @if ($search || $selectedCategory)
+                        <a href="{{ route('produk.index') }}" class="btn-detail-produk" style="display: inline-flex; width: auto; padding: 9px 18px;">
+                            Tampilkan Semua Produk
+                        </a>
+                    @endif
+                </div>
+            @else
+                <div class="product-grid">
+                    @foreach ($products as $product)
+                        <article class="product-card">
+                            <a href="{{ route('produk.show', $product->slug) }}" class="product-image-wrap">
+                                @if ($product->primaryImage)
+                                    <img src="{{ asset('storage/' . $product->primaryImage->path) }}" class="product-image" alt="{{ $product->nama }}">
                                 @else
-                                    <span class="product-badge badge-stock-empty">Stok Habis</span>
+                                    <img src="{{ asset('site-assets/logoman.png') }}" class="product-image" alt="{{ $product->nama }}">
                                 @endif
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <h5 class="card-title" style="font-weight: 700; min-height: 40px;">{{ $product->nama }}</h5>
-                            <div class="product-price">
-                                {{ $product->harga ? 'Rp ' . number_format($product->harga, 0, ',', '.') : 'Hubungi admin' }}
-                            </div>
-                            <p style="min-height: 42px; color: #555;">
-                                {{ \Illuminate\Support\Str::limit(strip_tags((string) $product->deskripsi), 75) ?: 'Produk UMKM/Desa siap dipesan via WhatsApp.' }}
-                            </p>
+                                <div class="product-badges">
+                                    @if ($product->is_featured)
+                                        <span class="product-badge badge-featured">Unggulan</span>
+                                    @endif
+                                    @if ($product->stok > 0)
+                                        <span class="product-badge badge-stock-ok">Stok {{ $product->stok }}</span>
+                                    @else
+                                        <span class="product-badge badge-stock-empty">Habis</span>
+                                    @endif
+                                </div>
+                            </a>
 
-                            <div class="product-actions">
-                                <a href="{{ route('produk.show', $product->slug) }}" class="btn btn-default btn-sm">
-                                    <i class="fa fa-eye"></i> Lihat Detail
-                                </a>
-                                <a href="{{ $product->whatsappUrl() }}" target="_blank" class="btn btn-success btn-sm">
-                                    <i class="fa fa-whatsapp"></i> Tanya via WhatsApp
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="empty-state">
-                        <h4 style="margin-top: 0;">Produk belum tersedia</h4>
-                        <p style="margin-bottom: 0;">Silakan kembali lagi, produk akan ditampilkan setelah dipublikasikan.</p>
-                    </div>
-                </div>
-            @endforelse
-        </div>
+                            <div class="product-card-body">
+                                @if ($product->categories->isNotEmpty())
+                                    <div class="product-cat-tag">
+                                        {{ $product->categories->pluck('nama')->implode(' · ') }}
+                                    </div>
+                                @endif
 
-        <div class="d-flex justify-content-center">
-            {{ $products->links('pagination::bootstrap-4') }}
+                                <a href="{{ route('produk.show', $product->slug) }}" class="product-card-title">
+                                    {{ $product->nama }}
+                                </a>
+
+                                <div class="product-price">
+                                    {{ $product->harga ? 'Rp ' . number_format($product->harga, 0, ',', '.') : 'Hubungi admin' }}
+                                </div>
+
+                                <p class="product-desc">
+                                    {{ \Illuminate\Support\Str::limit(strip_tags((string) $product->deskripsi), 95) ?: 'Produk UMKM Desa Mancagar siap dipesan via WhatsApp.' }}
+                                </p>
+
+                                <div class="product-actions">
+                                    <a href="{{ route('produk.show', $product->slug) }}" class="btn-detail-produk">
+                                        <i class="fa fa-eye"></i> Detail
+                                    </a>
+                                    <a href="{{ $product->whatsappUrl() }}" target="_blank" class="btn-wa-produk">
+                                        <i class="fa fa-whatsapp"></i> Pesan WA
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+
+                @if ($products->hasPages())
+                    <div class="text-center" style="margin-top: 32px;">
+                        {{ $products->links('pagination::bootstrap-5') }}
+                    </div>
+                @endif
+            @endif
         </div>
-    </div>
+    </section>
 @endsection

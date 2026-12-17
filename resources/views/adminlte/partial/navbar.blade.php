@@ -1,64 +1,102 @@
-<nav class="main-header navbar navbar-expand navbar-white navbar-light">
-    <!-- Left navbar links -->
-    <ul class="navbar-nav">
+@php
+    $isAdmin = Auth::check() && Auth::user()->isAdmin();
+    $unreadTotal = ($surat_ktm ?? 0) + ($surat_ku ?? 0) + ($surat_domisili ?? 0);
+    $notifList = $notifications ?? collect();
+    $userName = Auth::user()->name ?? 'Pengguna';
+    $initials = strtoupper(substr(trim($userName), 0, 1));
+@endphp
+
+<nav class="main-header navbar navbar-expand sidesa-navbar px-3" aria-label="Bilah Atas Panel Admin">
+    <ul class="navbar-nav align-items-center gap-2">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            <button type="button" id="sidesaSidebarToggle" class="btn sidesa-sidebar-toggle" aria-expanded="true" aria-controls="sidesaAdminSidebar" aria-label="Buka atau tutup menu samping" title="Buka/Tutup Menu">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="{{ url('/') }}" target="_blank" class="sidesa-site-btn text-decoration-none" title="Buka Portal Publik SIDESA">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Lihat Website
+            </a>
         </li>
     </ul>
 
-    <!-- Right navbar links -->
-    <ul class="navbar-nav ml-auto">
-        <li class="nav-item dropdown">
-            <a class="nav-link" href="" id="notificationDropdown" data-toggle="dropdown">
-                <i class="far fa-bell"></i>
-                @if($surat_ktm + $surat_ku + $surat_domisili > 0)
-                    <span id="notification-count" class="badge badge-warning navbar-badge">{{  $surat_ktm + $surat_ku + $surat_domisili }}</span>
-                @endif
-            </a>
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                <span class="dropdown-item dropdown-header">Notifications</span>
-                <div class="dropdown-divider"></div>
-                @if($notifications->count() > 0)
-                    @foreach($notifications as $notification)
-                    @if($notification instanceof App\Models\Surat)
-                    <a href="{{ route('suratindex') }}" class="dropdown-item notification-item" data-id="{{ $notification->id }}">
-                        <i class="fas fa-envelope mr-2"></i> {{ $notification->nama }}
-                        <span class="float-right text-muted text-sm">{{ $notification->created_at->diffForHumans() }}</span>
+    <ul class="navbar-nav ms-auto align-items-center gap-2">
+        @if($isAdmin)
+            <li class="nav-item dropdown">
+                <button type="button" class="btn sidesa-notif-btn position-relative" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi pengajuan surat" title="Notifikasi Pengajuan Surat">
+                    <i class="far fa-bell" aria-hidden="true"></i>
+                    @if($unreadTotal > 0)
+                        <span id="notification-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-warning">
+                            {{ $unreadTotal }}
+                        </span>
+                    @endif
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" style="min-width: 310px; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden;">
+                    <div class="px-3 py-2 fw-bold border-bottom bg-light" style="color: #1b365d; font-size: 13px;">
+                        <i class="fas fa-inbox me-1" aria-hidden="true"></i>
+                        {{ $unreadTotal > 0 ? $unreadTotal . ' Pengajuan Surat Belum Dibaca' : 'Notifikasi Surat' }}
+                    </div>
+                    @if($notifList->count() > 0)
+                        @foreach($notifList->take(6) as $notification)
+                            @php
+                                if ($notification instanceof App\Models\Surat) {
+                                    $notifUrl = route('suratindex');
+                                    $notifLabel = 'SKTM';
+                                    $notifBadge = 'text-bg-info';
+                                } elseif ($notification instanceof App\Models\Surat_KeteranganUsaha) {
+                                    $notifUrl = route('surat_keteranganusahaindex');
+                                    $notifLabel = 'SKU';
+                                    $notifBadge = 'text-bg-warning';
+                                } else {
+                                    $notifUrl = route('surat_keterangandomisiliindex');
+                                    $notifLabel = 'Domisili';
+                                    $notifBadge = 'text-bg-success';
+                                }
+                            @endphp
+                            <a href="{{ $notifUrl }}" class="dropdown-item notification-item py-2 border-bottom" data-id="{{ $notification->id }}">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-bold text-truncate" style="max-width: 185px; font-size: 13px;">
+                                        <span class="badge {{ $notifBadge }} me-1">{{ $notifLabel }}</span>
+                                        {{ $notification->nama }}
+                                    </span>
+                                    <small class="text-muted text-nowrap">
+                                        {{ $notification->created_at ? $notification->created_at->locale('id')->diffForHumans() : '' }}
+                                    </small>
+                                </div>
+                            </a>
+                        @endforeach
+                    @else
+                        <div class="px-3 py-3 text-center text-muted" style="font-size: 13px;">
+                            <i class="fas fa-check-circle text-success me-1" aria-hidden="true"></i> Semua pengajuan surat sudah terbaca
+                        </div>
+                    @endif
+                    <a href="{{ route('suratindex') }}" class="dropdown-item text-center fw-bold py-2 bg-light" style="color: #1b365d; font-size: 13px;">
+                        Lihat Daftar Surat Masuk
                     </a>
-                @elseif($notification instanceof App\Models\Surat_KeteranganUsaha)
-                    <a href="{{ route('surat_keteranganusahaindex') }}" class="dropdown-item notification-item" data-id="{{ $notification->id }}">
-                        <i class="fas fa-envelope mr-2"></i> {{ $notification->nama }}
-                        <span class="float-right text-muted text-sm">{{ $notification->created_at->diffForHumans() }}</span>
+                </div>
+            </li>
+        @endif
 
-                    </a>
-
-                    @elseif($notification instanceof App\Models\Surat_KeteranganDomisili)
-                    <a href="{{ route('surat_keterangandomisiliindex') }}" class="dropdown-item notification-item" data-id="{{ $notification->id }}">
-                        <i class="fas fa-envelope mr-2"></i> {{ $notification->nama }}
-                        <span class="float-right text-muted text-sm">{{ $notification->created_at->diffForHumans() }}</span>
-
-                    </a>
-                @endif
-            @endforeach
-        @else
-                    <span class="dropdown-item">No new messages</span>
-                @endif
-                <div class="dropdown-divider"></div>
-                <a href="" class="dropdown-item dropdown-footer">See All Notifications</a>
+        <li class="nav-item">
+            <div class="sidesa-user-pill">
+                <span class="sidesa-user-avatar">{{ $initials }}</span>
+                <div>
+                    <span class="sidesa-user-name">{{ $userName }}</span>
+                </div>
+                <span class="sidesa-role-tag {{ $isAdmin ? 'sidesa-role-admin' : 'sidesa-role-kt' }}">
+                    {{ $isAdmin ? 'Admin Desa' : 'Karang Taruna' }}
+                </span>
             </div>
         </li>
 
-        <li class="nav-item d-none d-sm-inline-block">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
-            </form>
-        </li>
-
         <li class="nav-item">
-            <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
-                <i class="fas fa-th-large"></i>
-            </a>
+            <form action="{{ route('logout') }}" method="POST" class="mb-0">
+                @csrf
+                <button type="submit" class="sidesa-logout-btn" title="Keluar dari panel">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">Keluar</span>
+                </button>
+            </form>
         </li>
     </ul>
 </nav>

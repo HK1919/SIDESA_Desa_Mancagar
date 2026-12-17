@@ -24,13 +24,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    mail::to('agungrizki640@gmail.com')
-        ->send(new \App\Mail\PostMail('Mengirim Email Menggunakan Gmail SMTP Laravel 8', 'Anugrah Sandi'));
-
-    return 'Terkirim';
-});
-
 Route::get('/kontak', function () {
     return view('frontend/kontak', [
         'title' => 'Kontak kami',
@@ -54,29 +47,11 @@ Route::get('/visimisi', function () {
     ]);
 });
 
-Route::get('/potensidesa', function () {
-    return view('frontend/potensidesa', [
-        'title' => 'potensidesa',
-    ]);
-});
-
 Route::get('/login', function () {
     return view('auth/login', [
         'title' => 'login',
     ]);
 });
-
-// Route::get('/dashboard', function () {
-//     return view('dashboard', [
-//         "title" => "dashboard"
-//     ]);
-// });
-
-// Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-
-//umport data peduduk
-
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // web.php
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -87,60 +62,22 @@ Auth::routes(['register' => false]);
 Route::get('/register/user', [UserRegisterController::class, 'showRegisterForm'])->name('register.user');
 Route::post('/register/user', [UserRegisterController::class, 'register'])->name('register.user.submit');
 
-Route::group([
-    'prefix' => 'agenda_karangtaruna',
-], function () {
-    Route::get('index', [AgendaKarangtarunaController::class, 'index'])->name('agenda_karangtarunaindex');
-    Route::get('create', [AgendaKarangtarunaController::class, 'create'])->name('agenda_karangtarunacreate');
-    Route::post('store', [AgendaKarangtarunaController::class, 'store'])->name('agenda_karangtarunastore');
-    Route::get('edit/{judul}', [AgendaKarangtarunaController::class, 'edit'])->name('agenda_karangtarunaedit');
-    Route::put('store/{judul}', [AgendaKarangtarunaController::class, 'update'])->name('agenda_karangtarunaupdate');
-    Route::delete('delete/{judul}', [AgendaKarangtarunaController::class, 'destroy'])->name('agenda_karangtarunadelete');
+// Route layanan surat & pencarian NIK otomatis (wajib login semua peran)
+Route::group(['middleware' => ['auth']], function () {
+    Route::get('surat', [TampilanuserController::class, 'surat'])->name('surat');
+    Route::post('store', [TampilanuserController::class, 'store'])->name('suratsimpan');
+    Route::get('penduduk/{nik}', [PendudukController::class, 'ajax'])->where('nik', '[0-9]+');
 });
-
-Route::group([
-    'prefix' => 'agenda',
-], function () {
-    Route::get('index', [AgendaController::class, 'index'])->name('agendaindex');
-    Route::get('create', [AgendaController::class, 'create'])->name('agendacreate');
-    Route::post('store', [AgendaController::class, 'store'])->name('agendastore');
-    Route::get('edit/{judul}', [AgendaController::class, 'edit'])->name('agendaedit');
-    Route::put('store/{judul}', [AgendaController::class, 'update'])->name('agendaupdate');
-    Route::delete('delete/{judul}', [AgendaController::class, 'destroy'])->name('agendadelete');
-});
-
-Route::group([
-    'prefix' => 'berita',
-], function () {
-    Route::get('index', [BeritaController::class, 'index'])->name('beritaindex');
-    Route::get('create', [BeritaController::class, 'create'])->name('beritacreate');
-    Route::post('store', [BeritaController::class, 'store'])->name('beritastore');
-    Route::get('edit/{slug}', [BeritaController::class, 'edit'])->name('beritaedit');
-    Route::put('store/{slug}', [BeritaController::class, 'update'])->name('beritaupdate');
-    Route::delete('delete/{slug}', [BeritaController::class, 'destroy'])->name('beritadelete');
-});
-
-// route untuk surat  di halaman user
-Route::get('surat', [TampilanuserController::class, 'surat'])->name('surat');
-Route::post('store', [TampilanuserController::class, 'store'])->name('suratsimpan');
-Route::put('store/update/{id}', [TampilanuserController::class, 'update'])->name('surattupdate');
-Route::put('store/updateSKU/{id}', [TampilanuserController::class, 'updateSKU'])->name('suratupdateSKU');
-Route::put('store/updateSKD/{id}', [TampilanuserController::class, 'updateSKD'])->name('suratupdateSKD');
-
-//navbar admin
-Route::get('/navbar-data', [Navbar_Controller::class, 'getSuratCount'])->name('navbar.data');
-Route::get('/navbar', [Navbar_Controller::class, 'navbar'])->name('navbar');
-Route::post('/notification/read', [Navbar_Controller::class, 'markNotificationAsRead'])->name('notification.read');
 
 // ini route untuk halaman user frontend
 Route::get('/', [TampilanuserController::class, 'index'])->name('indexuser');
-Route::get('berita/{slug}', [TampilanuserController::class, 'detail_berita'])->name('berita_detail');
+Route::get('berita/{slug}', [TampilanuserController::class, 'detail_berita'])->name('berita_detail')->where('slug', '^(?!index$|create$).*');
 Route::get('/userberita', [TampilanuserController::class, 'main_berita'])->name('berita_main');
 Route::get('/aparatur', [TampilanuserController::class, 'aparatur'])->name('aparatur');
 Route::get('/useragenda', [TampilanuserController::class, 'main_agenda'])->name('agenda_main');
-Route::get('agenda/{judul}', [TampilanuserController::class, 'detail_agenda'])->name('agenda_detail');
+Route::get('agenda/{judul}', [TampilanuserController::class, 'detail_agenda'])->name('agenda_detail')->where('judul', '^(?!index$|create$).*');
 Route::get('/useragenda_karangtaruna', [TampilanuserController::class, 'main_agenda_karangtaruna'])->name('agenda_karangtaruna_main');
-Route::get('agenda_karangtaruna/{judul}', [TampilanuserController::class, 'detail_agenda_karangtaruna'])->name('agenda_karangtaruna_detail');
+Route::get('agenda_karangtaruna/{judul}', [TampilanuserController::class, 'detail_agenda_karangtaruna'])->name('agenda_karangtaruna_detail')->where('judul', '^(?!index$|create$).*');
 Route::get('/galery', [TampilanuserController::class, 'main_galery'])->name('galery_main');
 Route::get('/potensidesa', [TampilanuserController::class, 'potensi_desa'])->name('potensi_desa');
 Route::get('/infografis', [TampilanuserController::class, 'infografis'])->name('penduduk');
@@ -152,8 +89,13 @@ Route::get('/produk/{slug}', [ProductCatalogController::class, 'show'])->name('p
 //admin
 Route::group(['middleware' => ['auth', 'admin']], function () {
 
-    // halaman dashboard admin
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // verifikasi / persetujuan surat & notifikasi navbar admin
+    Route::put('store/update/{id}', [TampilanuserController::class, 'update'])->name('surattupdate');
+    Route::put('store/updateSKU/{id}', [TampilanuserController::class, 'updateSKU'])->name('suratupdateSKU');
+    Route::put('store/updateSKD/{id}', [TampilanuserController::class, 'updateSKD'])->name('suratupdateSKD');
+    Route::get('/navbar-data', [Navbar_Controller::class, 'getSuratCount'])->name('navbar.data');
+    Route::get('/navbar', [Navbar_Controller::class, 'navbar'])->name('navbar');
+    Route::post('/notification/read', [Navbar_Controller::class, 'markNotificationAsRead'])->name('notification.read');
 
     Route::group([
         'prefix' => 'dataaparatur',
@@ -181,20 +123,6 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         Route::post('import_excel', [PendudukController::class, 'import_excel'])->name('pendudukimport');
     });
 
-    // ajax
-    Route::get('penduduk/{nik}', [PendudukController::class, 'ajax']);
-
-    Route::group([
-        'prefix' => 'berita',
-    ], function () {
-        Route::get('index', [BeritaController::class, 'index'])->name('beritaindex');
-        Route::get('create', [BeritaController::class, 'create'])->name('beritacreate');
-        Route::post('store', [BeritaController::class, 'store'])->name('beritastore');
-        Route::get('edit/{slug}', [BeritaController::class, 'edit'])->name('beritaedit');
-        Route::put('store/{slug}', [BeritaController::class, 'update'])->name('beritaupdate');
-        Route::delete('delete/{slug}', [BeritaController::class, 'destroy'])->name('beritadelete');
-    });
-
     Route::group([
         'prefix' => 'agenda',
     ], function () {
@@ -204,17 +132,6 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         Route::get('edit/{id}', [AgendaController::class, 'edit'])->name('agendaedit');
         Route::put('store/{id}', [AgendaController::class, 'update'])->name('agendaupdate');
         Route::delete('delete/{id}', [AgendaController::class, 'destroy'])->name('agendadelete');
-    });
-
-    Route::group([
-        'prefix' => 'agenda_karangtaruna',
-    ], function () {
-        Route::get('index', [AgendaKarangtarunaController::class, 'index'])->name('agenda_karangtarunaindex');
-        Route::get('create', [AgendaKarangtarunaController::class, 'create'])->name('agenda_karangtarunacreate');
-        Route::post('store', [AgendaKarangtarunaController::class, 'store'])->name('agenda_karangtarunastore');
-        Route::get('edit/{id}', [AgendaKarangtarunaController::class, 'edit'])->name('agenda_karangtarunaedit');
-        Route::put('store/{id}', [AgendaKarangtarunaController::class, 'update'])->name('agenda_karangtarunaupdate');
-        Route::delete('delete/{id}', [AgendaKarangtarunaController::class, 'destroy'])->name('agenda_karangtarunadelete');
     });
 
     Route::group([
@@ -290,6 +207,7 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         'prefix' => 'surat_keteranganusaha',
     ], function () {
         Route::get('index', [Surat_KeteranganUsahaController::class, 'index'])->name('surat_keteranganusahaindex');
+        Route::delete('delete/{id}', [Surat_KeteranganUsahaController::class, 'destroy'])->name('surat_keteranganusahadelete');
         Route::get('cetak_surat/{id}', [Surat_KeteranganUsahaController::class, 'cetak_surat'])->name('surat_keteranganusahacetak');
     });
 
@@ -314,18 +232,6 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         Route::delete('faq/{id}', [App\Http\Controllers\ChatbotFaqController::class, 'destroy'])->name('faq.destroy');
         Route::get('analytics', [App\Http\Controllers\ChatbotFaqController::class, 'analytics'])->name('analytics');
     });
-
-    // ini route untuk halaman user frontend
-    // Route::get('/', [TampilanuserController::class, 'index'])->name('indexuser');
-    // Route::get('berita/{slug}', [TampilanuserController::class, 'detail_berita'])->name('berita_detail');
-    // Route::get('/userberita', [TampilanuserController::class, 'main_berita'])->name('berita_main');
-    // Route::get('/aparatur', [TampilanuserController::class, 'aparatur'])->name('aparatur');
-    // Route::get('/useragenda', [TampilanuserController::class, 'main_agenda'])->name('agenda_main');
-    // Route::get('agenda/{judul}', [TampilanuserController::class, 'detail_agenda'])->name('agenda_detail');
-    // Route::get('/useragenda_karangtaruna', [TampilanuserController::class, 'main_agenda_karangtaruna'])->name('agenda_karangtaruna_main');
-    // Route::get('agenda_karangtaruna/{judul}', [TampilanuserController::class, 'detail_agenda_karangtaruna'])->name('agenda_karangtaruna_detail');
-    // Route::get('/galery', [TampilanuserController::class, 'main_galery'])->name('galery_main');
-    // Route::get('/potensidesa', [TampilanuserController::class, 'potensi_desa'])->name('potensi_desa');
 
 });
 
@@ -355,8 +261,6 @@ Route::group(['middleware' => ['auth', 'checkuser']], function () {
         Route::put('store/{slug}', [BeritaController::class, 'update'])->name('beritaupdate');
         Route::delete('delete/{slug}', [BeritaController::class, 'destroy'])->name('beritadelete');
     });
-
-    Route::get('penduduk/{nik}', [PendudukController::class, 'ajax']);
 });
 
 // Chatbot API Routes (Public - 24 Jam Service)

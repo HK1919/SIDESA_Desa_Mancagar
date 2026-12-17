@@ -9,7 +9,7 @@
     <div class="banner-text">
        <div class="container">
           <div class="row">
-             <div class="col-xs-12">
+             <div class="col-12">
                 <div class="banner-heading">
                    <h1 class="banner-title">Surat</h1>
                    <ol class="breadcrumb">
@@ -95,7 +95,7 @@
                 <span class="help-block">{{$errors->first('captcha')}}</span>
                 @endif
         </div>
-        <div class="text-right"><br>
+        <div class="text-end"><br>
             <button class="btn btn-primary solid blank" type="submit">Buat Surat</button>
         </div>
     </form>

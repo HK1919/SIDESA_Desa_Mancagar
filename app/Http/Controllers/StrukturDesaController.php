@@ -12,125 +12,119 @@ use Illuminate\Support\Facades\Storage;
 
 class StrukturDesaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    private function notificationData(): array
+    {
+        $surat_ktm = Surat::where('is_read', false)->count();
+        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
+        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
+
+        $notifications = Surat::where('is_read', false)->get()
+            ->merge(Surat_KeteranganUsaha::where('is_read', false)->get())
+            ->merge(Surat_KeteranganDomisili::where('is_read', false)->get());
+
+        return compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications');
+    }
+
     public function index(Request $request)
     {
-        $aparatur_desas = AparaturDesa::all();
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
+        $posisiFilter = $request->get('posisi');
 
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
+        $query = AparaturDesa::query()->whereNotNull('nama')->ordered();
+        if ($posisiFilter && array_key_exists($posisiFilter, AparaturDesa::POSISI_OPTIONS)) {
+            $query->where('posisi', $posisiFilter);
+        }
 
-        return view('aparatur.index', compact('aparatur_desas', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        $aparatur_desas = $query->get();
+        $posisiOptions = AparaturDesa::POSISI_OPTIONS;
 
-        // $dataaparatur = aparaturdesa::all();
-        // return view('frontend.aparatur', compact('dataaparatur'));
+        return view('aparatur.index', array_merge(
+            $this->notificationData(),
+            compact('aparatur_desas', 'posisiOptions', 'posisiFilter')
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
+        $posisiOptions = AparaturDesa::POSISI_OPTIONS;
 
-        return view('aparatur.create', compact('aparatur_desas', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('aparatur.create', array_merge(
+            $this->notificationData(),
+            compact('posisiOptions')
+        ));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(AparaturRequest $request)
     {
+        $data = $request->validated();
+        $data['is_active'] = $request->boolean('is_active', true);
 
-        $aparatur_desas = new aparaturdesa();
-        if ($request->file('gambar_struktur')) {
-            $originalName = $request->file('gambar_struktur')->getClientOriginalName();
-            $file = $request->file('gambar_struktur')->storeAs('gambar', $originalName, 'public');
-            $aparatur_desas->gambar_struktur = $file;
-
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('aparatur', 'public');
         }
 
-        $aparatur_desas->save();
+        AparaturDesa::create($data);
 
-        return redirect()->route('aparaturindex');
-
+        return redirect()
+            ->route('aparaturindex')
+            ->with('status', 'Data aparatur desa berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($strukturdesa)
     {
-        //
+        return redirect()->route('aparaturindex');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
+        $aparatur_desas = AparaturDesa::findOrFail($id);
+        $posisiOptions = AparaturDesa::POSISI_OPTIONS;
 
-        $aparatur_desas = aparaturdesa::findOrFail($id);
-
-        return view('aparatur.edit', compact('aparatur_desas', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('aparatur.edit', array_merge(
+            $this->notificationData(),
+            compact('aparatur_desas', 'posisiOptions')
+        ));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
+    public function update(AparaturRequest $request, $id)
     {
-        $aparatur_desas = AparaturDesa::findOrFail($id);
+        $aparatur = AparaturDesa::findOrFail($id);
+        $data = $request->validated();
+        $data['is_active'] = $request->boolean('is_active', true);
 
-        if ($request->file('gambar_struktur')) {
-            // Hapus gambar lama jika ada
-            if ($aparatur_desas->gambar_struktur && Storage::disk('public')->exists($aparatur_desas->gambar_struktur)) {
-                Storage::disk('public')->delete($aparatur_desas->gambar_struktur);
-            }
-
-            // Simpan gambar baru dengan nama asli
-            $originalName = $request->file('gambar_struktur')->getClientOriginalName();
-            $file = $request->file('gambar_struktur')->storeAs('gambar', $originalName, 'public');
-            $aparatur_desas->gambar_struktur = $file;
+        if ($request->boolean('hapus_foto') && $aparatur->foto) {
+            Storage::disk('public')->delete($aparatur->foto);
+            $data['foto'] = null;
         }
 
-        $aparatur_desas->save();
+        if ($request->hasFile('foto')) {
+            if ($aparatur->foto && Storage::disk('public')->exists($aparatur->foto)) {
+                Storage::disk('public')->delete($aparatur->foto);
+            }
+            $data['foto'] = $request->file('foto')->store('aparatur', 'public');
+        }
 
-        return redirect()->route('aparaturindex');
+        $aparatur->update($data);
+
+        return redirect()
+            ->route('aparaturindex')
+            ->with('status', 'Data aparatur desa berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
+        $aparatur = AparaturDesa::findOrFail($id);
 
-        $aparatur_desas = aparaturdesa::findOrFail($id);
-        if ($aparatur_desas->gambar_struktur && Storage::disk('public')->exists($aparatur_desas->gambar_struktur)) {
-            Storage::disk('public')->delete($aparatur_desas->gambar_struktur);
+        if ($aparatur->foto && Storage::disk('public')->exists($aparatur->foto)) {
+            Storage::disk('public')->delete($aparatur->foto);
         }
-        $aparatur_desas->delete();
+        if ($aparatur->gambar_struktur && Storage::disk('public')->exists($aparatur->gambar_struktur)) {
+            Storage::disk('public')->delete($aparatur->gambar_struktur);
+        }
 
-        return redirect()->route('aparaturindex');
+        $aparatur->delete();
+
+        return redirect()
+            ->route('aparaturindex')
+            ->with('status', 'Data aparatur desa berhasil dihapus.');
     }
 }

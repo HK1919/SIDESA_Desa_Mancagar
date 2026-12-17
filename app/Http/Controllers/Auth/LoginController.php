@@ -38,6 +38,26 @@ class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
+    protected function credentials(Request $request)
+    {
+        $credentials = $request->only($this->username(), 'password');
+
+        if ($request->filled('level')) {
+            $credentials['level'] = $request->input('level');
+        }
+
+        return $credentials;
+    }
+
+    protected function authenticated(Request $request, $user)
+    {
+        if ($user->level === 'user') {
+            return redirect()->route('surat');
+        }
+
+        return redirect()->route('dashboard');
+    }
+
     public function logout(Request $request)
     {
         $this->guard()->logout();
