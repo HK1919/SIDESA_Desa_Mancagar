@@ -61,7 +61,7 @@ class Product extends Model
 
     public function whatsappUrl(): string
     {
-        $phone = $this->wa_phone_override ?: config('services.whatsapp.number', '6287735495286');
+        $phone = $this->wa_phone_override ?: config('services.whatsapp.number', '6280000000000');
         $phone = preg_replace('/\D+/', '', (string) $phone);
         if (str_starts_with($phone, '0')) {
             $phone = '62'.substr($phone, 1);

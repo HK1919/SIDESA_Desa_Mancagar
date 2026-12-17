@@ -104,11 +104,18 @@ GEMINI_MODEL=gemini-2.0-flash
 
 ### 4. Siapkan Database & Data Awal
 
-Buat database `db_sidesa` di MySQL. Anda dapat mengimpor dump SQL di folder `database/sql/` terlebih dahulu jika ingin menyertakan data penduduk awal, kemudian jalankan migrasi terbaru dan seeder E-Learning:
+Buat database `db_sidesa` di MySQL, lalu jalankan migrasi skema dan seeder data awal (menggunakan data penduduk dummy sintetis yang aman untuk pengembangan):
 
 ```bash
 php artisan migrate
+php artisan db:seed --class=AdminUserSeeder
+php artisan db:seed --class=AparaturDesaSeeder
+php artisan db:seed --class=PendudukDummySeeder
 php artisan db:seed --class=ELearningSeeder
+php artisan db:seed --class=ChatbotFaqSeeder
+php artisan db:seed --class=PotensiDesaSeeder
+php artisan db:seed --class=ProductCategorySeeder
+php artisan db:seed --class=ProductSeeder
 ```
 
 ### 5. Hubungkan Storage dan Jalankan Server
@@ -138,9 +145,8 @@ SIDESA_Desa_Mancagar/
 │   └── Services/             # QuizGeneratorService & SuratDocumentService (PDF + QR)
 ├── database/
 │   ├── migrations/           # Skema migrasi database Laravel
-│   ├── seeders/              # Seeder data awal (termasuk ELearningSeeder)
-│   └── sql/                  # Backup dump SQL awal & terbaru
-├── docs/                     # Dokumentasi teknis, panduan setup, desain, & deployment
+│   └── seeders/              # Seeder data awal & data dummy sintetis aman
+├── docs/                     # Dokumentasi teknis, panduan setup, & deployment
 ├── public/
 │   ├── constra/              # Aset tampilan publik & sidesa-modern.css
 │   ├── adminlte/             # Aset panel admin & sidesa-admin.css
@@ -155,7 +161,6 @@ SIDESA_Desa_Mancagar/
 
 - [Panduan Setup Lengkap](docs/SETUP_GUIDE.md)
 - [Dokumentasi Teknis Aplikasi](docs/DOCUMENTATION.md)
-- [Sistem Desain & Antarmuka](docs/DESIGN.md)
 - [Panduan Deployment Railway](docs/DEPLOY_RAILWAY.md)
 
 ---

@@ -664,7 +664,7 @@ MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
 
 # WhatsApp (untuk fitur produk)
-WHATSAPP_NUMBER=6287735495286
+WHATSAPP_NUMBER=6280000000000
 ```
 
 ### 6.2 Config Files Penting

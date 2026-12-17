@@ -4,6 +4,8 @@
 /public/hot
 /public/storage
 /public/*.zip
+/database/sql/
+*.sql
 /storage/*.key
 /vendor
 .env

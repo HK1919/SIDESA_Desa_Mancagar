@@ -50,16 +50,14 @@ DB_PASSWORD=
 
 ## 4. Setup Database
 
-Pilih salah satu pendekatan:
-
-1. Import dump SQL yang tersedia (`db_sidesa` atau `db_sidesa (6).sql`) ke database MySQL.
-2. Jalankan migrasi:
+Jalankan migrasi skema tabel dan seeder data awal (data dummy sintetis tanpa data pribadi warga):
 
 ```bash
-php artisan migrate --seed
+php artisan migrate
+php artisan db:seed --class=AdminUserSeeder
+php artisan db:seed --class=PendudukDummySeeder
+php artisan db:seed --class=ELearningSeeder
 ```
-
-Catatan: import dump biasanya lebih aman untuk mendapatkan data awal yang sesuai kondisi aplikasi saat ini.
 
 ## 5. Jalankan Aplikasi
 

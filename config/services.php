@@ -36,7 +36,7 @@ return [
     ],
 
     'whatsapp' => [
-        'number' => env('WHATSAPP_NUMBER', '6287735495286'),
+        'number' => env('WHATSAPP_NUMBER', '6280000000000'),
     ],
 
     'gemini' => [
