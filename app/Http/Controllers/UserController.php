@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
+use App\Models\Penduduk;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -18,18 +18,9 @@ class UserController extends Controller
      */
     public function index()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         $user = User::orderByDesc('created_at')->get();
 
-        return view('user.index', compact('user', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('user.index', array_merge(compact('user'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -37,15 +28,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        return view('user.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('user.create', Surat::unreadNavbarData());
     }
 
     /**
@@ -77,16 +60,9 @@ class UserController extends Controller
      */
     public function edit(string $id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $user = User::findOrFail($id);
 
-        return view('user.edit', compact('user', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('user.edit', array_merge(compact('user'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -128,5 +104,30 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('userindex')->with('success', 'User berhasil dihapus.');
+    }
+
+    public function resetPasswordWarga(string $id)
+    {
+        $user = User::findOrFail($id);
+        if (empty($user->nik)) {
+            return redirect()->route('userindex')->with('error', 'Akun ini tidak terhubung dengan NIK penduduk.');
+        }
+
+        $penduduk = Penduduk::where('nik', $user->nik)->first();
+        if (! $penduduk) {
+            return redirect()->route('userindex')->with('error', 'Data penduduk untuk NIK ' . $user->nik . ' tidak ditemukan.');
+        }
+
+        $defaultPass = User::buildDefaultCitizenPassword($penduduk);
+        $user->password = Hash::make($defaultPass);
+        $user->has_custom_password = false;
+        $user->wa_verified_at = null;
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        return redirect()->route('userindex')->with(
+            'success',
+            'Akun warga ' . $user->name . ' berhasil direset (sandi kembali ke Tempat Lahir + Tanggal Lahir, dan warga dapat memverifikasi ulang nomor WhatsApp barunya saat login).'
+        );
     }
 }

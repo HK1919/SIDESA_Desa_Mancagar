@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agenda;
-use App\Models\Agenda_karangtaruna;
 use App\Models\Berita;
 use App\Models\ChatbotFaq;
 use App\Models\Penduduk;
 use App\Models\Product;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,10 +24,10 @@ class DashboardController extends Controller
         if (! $isAdmin) {
             $totalBerita = Berita::count();
             $beritaSaya = Berita::where('user_id', $user->id)->count();
-            $totalAgendaKt = Agenda_karangtaruna::count();
-            $agendaKtMendatang = Agenda_karangtaruna::whereDate('tanggal', '>=', now()->toDateString())->count();
+            $totalAgendaKt = Agenda::karangtaruna()->count();
+            $agendaKtMendatang = Agenda::karangtaruna()->whereDate('tanggal', '>=', now()->toDateString())->count();
 
-            $latestAgendaKt = Agenda_karangtaruna::with('user')
+            $latestAgendaKt = Agenda::karangtaruna()->with('user')
                 ->orderBy('tanggal', 'desc')
                 ->limit(6)
                 ->get();
@@ -167,20 +164,26 @@ class DashboardController extends Controller
             ];
         });
 
-        $jml_sktm = Surat::count();
-        $jml_sku = Surat_KeteranganUsaha::count();
-        $jml_sdm = Surat_KeteranganDomisili::count();
+        $suratCounts = Surat::query()
+            ->selectRaw('jenis_surat, COUNT(*) as total')
+            ->groupBy('jenis_surat')
+            ->pluck('total', 'jenis_surat');
+
+        $jml_sktm = (int) ($suratCounts[Surat::JENIS_SKTM] ?? 0);
+        $jml_sku = (int) ($suratCounts[Surat::JENIS_SKU] ?? 0);
+        $jml_sdm = (int) ($suratCounts[Surat::JENIS_SKD] ?? 0);
         $all_surat = $jml_sktm + $jml_sku + $jml_sdm;
 
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
+        $unread = Surat::unreadCounts();
+        $surat_ktm = $unread['surat_ktm'];
+        $surat_ku = $unread['surat_ku'];
+        $surat_domisili = $unread['surat_domisili'];
 
         $totalUser = User::count();
         $totalBerita = Berita::count();
         $totalProduk = Product::count();
-        $totalAgendaDesa = Agenda::count();
-        $totalAgendaKt = Agenda_karangtaruna::count();
+        $totalAgendaDesa = Agenda::desa()->count();
+        $totalAgendaKt = Agenda::karangtaruna()->count();
         $totalFaq = ChatbotFaq::count();
 
         $notifications = $this->latestNotifications();
@@ -209,94 +212,51 @@ class DashboardController extends Controller
     private function latestNotifications()
     {
         return Surat::query()
-            ->select('id', 'nama', 'created_at', 'pilihsurat')
+            ->select('id', 'jenis_surat', 'nama', 'created_at')
             ->where('is_read', false)
             ->latest()
-            ->limit(5)
-            ->get()
-            ->merge(
-                Surat_KeteranganUsaha::query()
-                    ->select('id', 'nama', 'created_at', 'pilihsurat')
-                    ->where('is_read', false)
-                    ->latest()
-                    ->limit(5)
-                    ->get()
-            )
-            ->merge(
-                Surat_KeteranganDomisili::query()
-                    ->select('id', 'nama', 'created_at', 'pilihsurat')
-                    ->where('is_read', false)
-                    ->latest()
-                    ->limit(5)
-                    ->get()
-            )
-            ->sortByDesc('created_at')
-            ->take(10)
-            ->values();
+            ->limit(10)
+            ->get();
     }
 
     private function recentSuratQueue()
     {
-        $sktm = Surat::query()
-            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
+        return Surat::query()
+            ->select('id', 'jenis_surat', 'nama', 'nik', 'status', 'is_read', 'created_at')
             ->latest()
-            ->limit(5)
+            ->limit(6)
             ->get()
-            ->map(fn ($item) => [
-                'id' => $item->id,
-                'nama' => $item->nama,
-                'nik' => $item->nik,
-                'jenis' => 'SKTM',
-                'badge_class' => 'badge-info',
-                'status' => $item->status,
-                'is_read' => (bool) $item->is_read,
-                'created_at' => $item->created_at,
-                'index_url' => route('suratindex'),
-                'cetak_url' => route('suratcetak', $item->id),
-            ]);
+            ->map(function ($item) {
+                $meta = match ($item->jenis_surat) {
+                    Surat::JENIS_SKU => [
+                        'jenis' => 'SKU',
+                        'badge_class' => 'badge-warning',
+                        'index_url' => route('surat_keteranganusahaindex'),
+                        'cetak_url' => route('surat_keteranganusahacetak', $item->id),
+                    ],
+                    Surat::JENIS_SKD => [
+                        'jenis' => 'Domisili',
+                        'badge_class' => 'badge-success',
+                        'index_url' => route('surat_keterangandomisiliindex'),
+                        'cetak_url' => route('surat_keterangandomisilicetak', $item->id),
+                    ],
+                    default => [
+                        'jenis' => 'SKTM',
+                        'badge_class' => 'badge-info',
+                        'index_url' => route('suratindex'),
+                        'cetak_url' => route('suratcetak', $item->id),
+                    ],
+                };
 
-        $sku = Surat_KeteranganUsaha::query()
-            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
-            ->latest()
-            ->limit(5)
-            ->get()
-            ->map(fn ($item) => [
-                'id' => $item->id,
-                'nama' => $item->nama,
-                'nik' => $item->nik,
-                'jenis' => 'SKU',
-                'badge_class' => 'badge-warning',
-                'status' => $item->status,
-                'is_read' => (bool) $item->is_read,
-                'created_at' => $item->created_at,
-                'index_url' => route('surat_keteranganusahaindex'),
-                'cetak_url' => route('surat_keteranganusahacetak', $item->id),
-            ]);
-
-        $domisili = Surat_KeteranganDomisili::query()
-            ->select('id', 'nama', 'nik', 'status', 'is_read', 'created_at')
-            ->latest()
-            ->limit(5)
-            ->get()
-            ->map(fn ($item) => [
-                'id' => $item->id,
-                'nama' => $item->nama,
-                'nik' => $item->nik,
-                'jenis' => 'Domisili',
-                'badge_class' => 'badge-success',
-                'status' => $item->status,
-                'is_read' => (bool) $item->is_read,
-                'created_at' => $item->created_at,
-                'index_url' => route('surat_keterangandomisiliindex'),
-                'cetak_url' => route('surat_keterangandomisilicetak', $item->id),
-            ]);
-
-        return collect()
-            ->concat($sktm)
-            ->concat($sku)
-            ->concat($domisili)
-            ->sortByDesc('created_at')
-            ->take(6)
+                return array_merge([
+                    'id' => $item->id,
+                    'nama' => $item->nama,
+                    'nik' => $item->nik,
+                    'status' => $item->status,
+                    'is_read' => (bool) $item->is_read,
+                    'created_at' => $item->created_at,
+                ], $meta);
+            })
             ->values();
     }
 }

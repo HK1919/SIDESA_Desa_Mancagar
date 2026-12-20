@@ -17,13 +17,12 @@ Portal resmi **Sistem Informasi Desa (SIDESA) Desa Mancagar**, Kecamatan Lebakwa
 - **Katalog Produk UMKM:** Etalase produk lokal warga Desa Mancagar beserta tombol pemesanan langsung via WhatsApp.
 - **Chatbot Layanan 24 Jam:** Asisten FAQ otomatis yang dapat dikelola beserta analitik pertanyaannya dari panel admin.
 
-### 2. Pelayanan Surat Daring & Cetak Mandiri
-- **Auto-Fill NIK:** Warga cukup mengetik 16 digit NIK untuk mengisi biodata secara otomatis dari basis data penduduk desa.
-- **3 Jenis Surat Keterangan:** Surat Keterangan Tidak Mampu (SKTM), Surat Keterangan Usaha (SKU), dan Surat Keterangan Domisili (SKD).
-- **Stempel Resmi & TTD Kepala Desa:** Admin mengelola TTD dan gambar stempel desa (dilengkapi stempel resmi default). Stempel dan tanda tangan hanya dicetak saat surat berstatus **Approve**.
-- **QR Code Verifikasi Keaslian Publik:** Setiap surat yang disetujui memiliki kode unik dan QR Code di pojok kiri bawah halaman PDF yang dapat dipindai instansi penerima (`/verifikasi-surat/{token}`) tanpa perlu login.
-- **Riwayat & Unduh Mandiri Warga:** Warga dapat memantau status pengajuan (`Pending`, `Approve`, `Cancel`) serta langsung mengunduh dan mencetak PDF resmi di tab **Riwayat & Unduh Surat Saya**.
-- **Notifikasi WhatsApp:** Tautan konfirmasi otomatis bagi admin untuk mengabari pemohon saat surat disetujui atau ditolak.
+### 2. Autentikasi Warga (NIK) & Pelayanan Surat Mandiri
+- **Login Warga Berbasis NIK:** Khusus warga Desa Mancagar yang terdata di basis data penduduk, menggunakan NIK dan sandi awal `TempatLahir + DDMMYYYY`, dilanjutkan penyiapan keamanan wajib 1x (verifikasi 1 nomor WhatsApp OTP + pembuatan sandi pribadi).
+- **Pendaftaran Warga Belum Terdata & Lupa Sandi OTP:** Warga yang belum tercatat dapat mengajukan pendataan untuk diverifikasi admin (`/verifikasi-warga`), serta memulihkan akun mandiri via verifikasi identitas KK + OTP WhatsApp.
+- **Kunci 1 Kartu Keluarga (KK) & Auto-Fill NIK:** Pengajuan surat hanya diperbolehkan untuk diri sendiri atau anggota dalam 1 KK yang sama, dengan pengisian biodata otomatis.
+- **3 Jenis Surat dalam 1 Tabel Ternormalisasi:** SKTM, SKU, dan SKD dikelola dalam 1 tabel `surat` (kolom `jenis_surat` dan `bidang_usaha` opsional) beserta stempel resmi desa, tanda tangan Kepala Desa, dan QR Code verifikasi keaslian publik (`/verifikasi-surat/{token}`).
+- **Riwayat & Unduh Mandiri + Notifikasi WhatsApp:** Warga dapat memantau status (`Pending`, `Approve`, `Cancel`) serta mengunduh PDF resmi sendiri. Saat disetujui, sistem mengirim notifikasi WhatsApp otomatis (via Fonnte API jika dikonfigurasi, atau tombol WA Web manual).
 
 ### 3. E-Learning Dinamis & Kuis Otomatis 10 Soal
 - **Manajemen Modul Dinamis:** Admin Desa dan Karang Taruna dapat menambah, menyunting, dan menerbitkan materi edukasi lengkap dengan gambar cover dan lampiran PDF.
@@ -95,12 +94,15 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-*(Opsional)* Untuk mengaktifkan generator kuis E-Learning berbasis Gemini AI, tambahkan API key pada `.env`:
+*(Opsional)* Untuk mengaktifkan generator kuis E-Learning berbasis Gemini AI dan pengiriman OTP/notifikasi WhatsApp otomatis via Fonnte, isi pada `.env`:
 
 ```env
+FONNTE_TOKEN=isi_token_fonnte_anda
 GEMINI_API_KEY=isi_api_key_gemini_anda
 GEMINI_MODEL=gemini-2.0-flash
 ```
+
+*(Jika `FONNTE_TOKEN` kosong, OTP tetap dapat diuji pada Mode Uji Lokal dan notifikasi surat memakai tautan WA Web manual.)*
 
 ### 4. Siapkan Database & Data Awal
 

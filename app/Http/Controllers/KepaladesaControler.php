@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\KepalaDesa;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use App\Services\SuratDocumentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,43 +12,22 @@ class KepaladesaControler extends Controller
 {
     public function index(Request $request, SuratDocumentService $docService)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $kepaladesa = KepalaDesa::all();
         $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.index', compact(
-            'kepaladesa',
-            'surat_ktm',
-            'surat_ku',
-            'surat_domisili',
-            'notifications',
-            'defaultStempelUrl'
+        return view('kepaladesa.index', array_merge(
+            compact('kepaladesa', 'defaultStempelUrl'),
+            Surat::unreadNavbarData()
         ));
     }
 
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.create', compact(
-            'surat_ktm',
-            'surat_ku',
-            'surat_domisili',
-            'notifications',
-            'defaultStempelUrl'
+        return view('kepaladesa.create', array_merge(
+            compact('defaultStempelUrl'),
+            Surat::unreadNavbarData()
         ));
     }
 
@@ -88,23 +65,12 @@ class KepaladesaControler extends Controller
 
     public function edit(string $id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $kepaladesa = KepalaDesa::findOrFail($id);
         $defaultStempelUrl = asset(SuratDocumentService::DEFAULT_STEMPEL_RELATIVE);
 
-        return view('kepaladesa.edit', compact(
-            'kepaladesa',
-            'surat_ktm',
-            'surat_ku',
-            'surat_domisili',
-            'notifications',
-            'defaultStempelUrl'
+        return view('kepaladesa.edit', array_merge(
+            compact('kepaladesa', 'defaultStempelUrl'),
+            Surat::unreadNavbarData()
         ));
     }
 

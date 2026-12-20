@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Agenda_karangtaruna;
+use App\Models\Agenda;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,23 +14,15 @@ class AgendaKarangtarunaController extends Controller
      */
     public function index(Request $request)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        $agenda_karangtaruna = Agenda_karangtaruna::with('user')->orderBy('created_at', 'desc')->paginate(7);
+        $agenda_karangtaruna = Agenda::karangtaruna()->with('user')->orderBy('created_at', 'desc')->paginate(7);
         $cari = $request->get('keyword');
         if ($cari) {
-            $agenda_karangtaruna = Agenda_karangtaruna::with('user')
+            $agenda_karangtaruna = Agenda::karangtaruna()->with('user')
                 ->where('judul', 'LIKE', "%$cari%")
                 ->paginate(7);
         }
 
-        return view('agenda_karangtaruna.index', compact('agenda_karangtaruna', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('agenda_karangtaruna.index', array_merge(compact('agenda_karangtaruna'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -40,16 +30,7 @@ class AgendaKarangtarunaController extends Controller
      */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        return view('agenda_karangtaruna.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('agenda_karangtaruna.create', Surat::unreadNavbarData());
     }
 
     /**
@@ -59,7 +40,8 @@ class AgendaKarangtarunaController extends Controller
     {
         $data = $this->validateAgenda($request);
 
-        $agenda_karangtaruna = new Agenda_karangtaruna();
+        $agenda_karangtaruna = new Agenda();
+        $agenda_karangtaruna->kategori = Agenda::KATEGORI_KARANGTARUNA;
         $agenda_karangtaruna->judul = $data['judul'];
         $agenda_karangtaruna->tanggal = $data['tanggal'];
         $agenda_karangtaruna->jam = $data['jam'];
@@ -86,22 +68,13 @@ class AgendaKarangtarunaController extends Controller
      */
     public function edit($id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         $agenda_karangtaruna = $this->findAgendaKarangtaruna($id);
 
         if (! $agenda_karangtaruna) {
             return redirect()->route('agenda_karangtarunaindex')->with('error', 'Agenda tidak ditemukan.');
         }
 
-        return view('agenda_karangtaruna.edit', compact('agenda_karangtaruna', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('agenda_karangtaruna.edit', array_merge(compact('agenda_karangtaruna'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -157,9 +130,9 @@ class AgendaKarangtarunaController extends Controller
         ]);
     }
 
-    private function findAgendaKarangtaruna($identifier): ?Agenda_karangtaruna
+    private function findAgendaKarangtaruna($identifier): ?Agenda
     {
-        return Agenda_karangtaruna::find($identifier)
-            ?? Agenda_karangtaruna::where('judul', $identifier)->first();
+        return Agenda::karangtaruna()->find($identifier)
+            ?? Agenda::karangtaruna()->where('judul', $identifier)->first();
     }
 }

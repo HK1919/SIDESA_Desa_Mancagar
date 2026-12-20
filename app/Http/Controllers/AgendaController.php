@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,24 +11,15 @@ class AgendaController extends Controller
 {
     public function index(Request $request)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        $agenda = Agenda::with('user')->orderBy('created_at', 'desc')->paginate(7);
+        $agenda = Agenda::desa()->with('user')->orderBy('created_at', 'desc')->paginate(7);
         $cari = $request->get('keyword');
         if ($cari) {
-            $agenda = Agenda::with('user')
+            $agenda = Agenda::desa()->with('user')
                 ->where('judul', 'LIKE', "%$cari%")
                 ->paginate(7);
         }
 
-        return view('agenda.index', compact('agenda', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
-
+        return view('agenda.index', array_merge(compact('agenda'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -38,17 +27,7 @@ class AgendaController extends Controller
      */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        return view('agenda.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
-
+        return view('agenda.create', Surat::unreadNavbarData());
     }
 
     /**
@@ -59,6 +38,7 @@ class AgendaController extends Controller
         $data = $this->validateAgenda($request);
 
         $agenda = new Agenda;
+        $agenda->kategori = Agenda::KATEGORI_DESA;
         $agenda->judul = $data['judul'];
         $agenda->tanggal = $data['tanggal'];
         $agenda->jam = $data['jam'];
@@ -85,24 +65,13 @@ class AgendaController extends Controller
      */
     public function edit($id)
     {
-
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         $agenda = $this->findAgenda($id);
 
         if (! $agenda) {
             return redirect()->route('agendaindex')->with('error', 'Agenda tidak ditemukan.');
         }
 
-        return view('agenda.edit', compact('agenda', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
-
+        return view('agenda.edit', array_merge(compact('agenda'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -161,7 +130,7 @@ class AgendaController extends Controller
 
     private function findAgenda($identifier): ?Agenda
     {
-        return Agenda::find($identifier)
-            ?? Agenda::where('judul', $identifier)->first();
+        return Agenda::desa()->find($identifier)
+            ?? Agenda::desa()->where('judul', $identifier)->first();
     }
 }

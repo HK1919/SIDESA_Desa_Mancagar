@@ -37,9 +37,9 @@
                     <tr>
                         <th style="width: 55px;" class="text-center">No</th>
                         <th>Nama Pengguna</th>
-                        <th>Email</th>
+                        <th>Email / NIK Warga</th>
                         <th class="text-center">Level / Peran</th>
-                        <th class="text-center" style="width: 190px;">Aksi</th>
+                        <th class="text-center" style="width: 260px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,16 +52,36 @@
                         <tr>
                             <td class="text-center">{{ $idx + 1 }}</td>
                             <td class="font-weight-bold text-dark">{{ $users->name }}</td>
-                            <td>{{ $users->email }}</td>
+                            <td>
+                                <div>{{ $users->email }}</div>
+                                @if(!empty($users->nik))
+                                    <small class="text-muted d-block">NIK: <strong>{{ $users->nik }}</strong></small>
+                                    @if(!empty($users->wa_verified_at) && !empty($users->no_hp))
+                                        <span class="badge text-bg-success mt-1">
+                                            <i class="fab fa-whatsapp me-1"></i> {{ $users->no_hp }} (Terverifikasi)
+                                        </span>
+                                    @else
+                                        <span class="badge text-bg-warning text-dark mt-1">WA Belum Verifikasi</span>
+                                    @endif
+                                @endif
+                            </td>
                             <td class="text-center">
                                 <span class="sidesa-role-tag {{ $lvlClass }}">{{ $lvlLabel }}</span>
                             </td>
                             <td class="text-center">
-                                <div class="sidesa-action-group">
+                                <div class="sidesa-action-group justify-content-center">
+                                    @if(!empty($users->nik))
+                                        <form action="{{ route('user.reset-default', $users->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button onclick="return confirm('Reset akun warga {{ addslashes($users->name) }} kembali ke sandi bawaan (Tempat Lahir + Tanggal Lahir) dan verifikasi ulang WA?')" class="btn btn-warning text-dark" type="submit" title="Reset Sandi & WA Warga">
+                                                <i class="fas fa-key"></i> Reset Akun
+                                            </button>
+                                        </form>
+                                    @endif
                                     <a href="{{ route('useredit', $users->id) }}" class="btn btn-info" title="Edit User">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
-                                    <form action="{{ route('userdelete', $users->id) }}" method="POST">
+                                    <form action="{{ route('userdelete', $users->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
                                         <button onclick="return confirm('Yakin ingin menghapus akun {{ addslashes($users->name) }}?')" class="btn btn-danger" type="submit" title="Hapus User">

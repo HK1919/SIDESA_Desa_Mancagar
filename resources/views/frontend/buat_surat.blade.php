@@ -275,6 +275,36 @@
         text-decoration: none;
     }
 
+    .surat-pw-wrap {
+        position: relative;
+    }
+
+    .surat-pw-wrap .form-control {
+        padding-right: 44px;
+    }
+
+    .surat-pw-toggle {
+        position: absolute;
+        top: 50%;
+        right: 4px;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .surat-pw-toggle:hover {
+        color: #1b365d;
+        background: rgba(27, 54, 93, 0.06);
+    }
+
     @media (max-width: 767px) {
         .surat-form-card {
             padding: 20px 16px;
@@ -313,9 +343,16 @@
             $riwayatSurat = $riwayatSurat ?? collect();
             $approvedCount = $approvedCount ?? 0;
             $activeTab = $activeTab ?? 'ajukan';
-            if ($errors->any()) {
+            $isWargaAccount = $isWargaAccount ?? false;
+            $myPenduduk = $myPenduduk ?? null;
+            $anggotaKK = $anggotaKK ?? collect();
+            if ($errors->has('current_password') || $errors->has('new_password')) {
+                $activeTab = 'sandi';
+            } elseif ($errors->any()) {
                 $activeTab = 'ajukan';
             }
+            $selectedNik = old('nik', $myPenduduk->nik ?? '');
+            $initialPerson = $anggotaKK->firstWhere('nik', $selectedNik) ?? $myPenduduk;
         @endphp
 
         <div class="surat-tabs-bar" role="tablist" aria-label="Menu Pelayanan Surat">
@@ -330,6 +367,13 @@
                 Riwayat &amp; Unduh Surat Saya
                 <span class="surat-tab-badge">{{ $riwayatSurat->count() }}</span>
             </button>
+            @if($isWargaAccount)
+                <button type="button" id="tabBtnSandi" class="surat-tab-btn {{ $activeTab === 'sandi' ? 'active' : '' }}"
+                        role="tab" aria-selected="{{ $activeTab === 'sandi' ? 'true' : 'false' }}" data-target="paneSandi">
+                    <i class="fa fa-key" aria-hidden="true"></i>
+                    Ubah Kata Sandi
+                </button>
+            @endif
         </div>
 
         @if (session('status'))
@@ -347,10 +391,14 @@
                         Formulir Pengajuan Surat Keterangan
                     </h2>
                     <p style="font-size: 13.5px; color: #475569; margin: 0 0 22px;">
-                        Masukkan 16 digit NIK Anda agar biodata terisi otomatis dari basis data kependudukan Desa Mancagar.
+                        @if($isWargaAccount && $anggotaKK->count() > 0)
+                            Pilih pemohon dari anggota keluarga dalam 1 Kartu Keluarga (KK) Anda. Biodata pemohon otomatis terisi dari basis data kependudukan Desa Mancagar.
+                        @else
+                            Masukkan 16 digit NIK agar biodata terisi otomatis dari basis data kependudukan Desa Mancagar.
+                        @endif
                     </p>
 
-                    @if ($errors->any())
+                    @if ($errors->any() && !$errors->has('current_password') && !$errors->has('new_password'))
                         <div class="alert alert-danger" style="border-radius: 8px;">
                             <ul style="margin: 0; padding-left: 18px;">
                                 @foreach ($errors->all() as $error)
@@ -360,26 +408,58 @@
                         </div>
                     @endif
 
+                    @if($isWargaAccount && $anggotaKK->isEmpty())
+                        <div class="alert alert-warning" style="border-radius: 10px;">
+                            <i class="fa fa-exclamation-triangle me-1"></i>
+                            Akun Anda belum terhubung dengan NIK pada Data Penduduk Desa Mancagar. Silakan keluar lalu masuk kembali melalui tab <strong>Warga Desa (NIK)</strong>.
+                        </div>
+                    @endif
+
                     <form action="{{ route('suratsimpan') }}" method="POST" role="form" enctype="multipart/form-data">
                         @csrf
 
                         <div class="surat-step-title">
-                            <i class="fa fa-id-card-o"></i> 1. Identitas Pemohon (Auto-fill NIK)
+                            <i class="fa fa-id-card-o"></i> 1. Identitas Pemohon {{ $isWargaAccount ? '(Anggota 1 KK)' : '(Auto-fill NIK)' }}
                         </div>
+
+                        @if($isWargaAccount && $anggotaKK->count() > 0)
+                            <div class="mb-3 p-3 rounded" style="background: #f8fafc; border: 1px solid #dbeafe;">
+                                <label for="pilihAnggotaKK" class="form-label mb-1" style="color: #1b365d;">
+                                    <i class="fa fa-users me-1"></i> Pilih Anggota Keluarga (No. KK: {{ $myPenduduk->no_kk ?? '-' }})
+                                </label>
+                                <select id="pilihAnggotaKK" class="form-select">
+                                    @foreach($anggotaKK as $anggota)
+                                        <option value="{{ $anggota->nik }}"
+                                                {{ $selectedNik === $anggota->nik ? 'selected' : '' }}>
+                                            {{ $anggota->nama_lengkap }} ({{ $anggota->hubungan ?: 'Anggota KK' }}) - NIK: {{ $anggota->nik }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted d-block mt-1">
+                                    Demi keamanan data warga, pengajuan surat hanya dapat dilakukan untuk diri sendiri atau anggota dalam 1 KK yang sama.
+                                </small>
+                            </div>
+                        @endif
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('nik') ? 'has-error' : '' }}">
                                     <label for="nik">Nomor Induk Kependudukan (NIK) <span class="text-danger">*</span></label>
                                     <input type="text" inputmode="numeric" name="nik" id="nik" maxlength="16" class="form-control"
-                                           placeholder="Masukkan 16 digit NIK..." value="{{ old('nik') }}" required>
-                                    <div id="nikStatus" class="nik-status-pill">Ketik 16 digit NIK untuk pencarian otomatis</div>
+                                           placeholder="Masukkan 16 digit NIK..."
+                                           value="{{ old('nik', $initialPerson->nik ?? '') }}"
+                                           {{ $isWargaAccount ? 'readonly' : '' }} required>
+                                    @if(!$isWargaAccount)
+                                        <div id="nikStatus" class="nik-status-pill">Ketik 16 digit NIK untuk pencarian otomatis</div>
+                                    @else
+                                        <div id="nikStatus" class="nik-status-pill nik-status-pill--ok">Terverifikasi sebagai warga Desa Mancagar (1 KK)</div>
+                                    @endif
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="no_kk">Nomor Kartu Keluarga (KK)</label>
-                                    <input type="text" readonly name="no_kk" id="no_kk" class="form-control" placeholder="Terisi otomatis dari NIK" value="{{ old('no_kk') }}">
+                                    <input type="text" readonly name="no_kk" id="no_kk" class="form-control" placeholder="Terisi otomatis dari NIK" value="{{ old('no_kk', $initialPerson->no_kk ?? '') }}">
                                 </div>
                             </div>
                         </div>
@@ -388,13 +468,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="nama">Nama Lengkap</label>
-                                    <input type="text" readonly name="nama" id="nama" class="form-control" placeholder="Terisi otomatis dari NIK" value="{{ old('nama') }}">
+                                    <input type="text" readonly name="nama" id="nama" class="form-control" placeholder="Terisi otomatis dari NIK" value="{{ old('nama', $initialPerson->nama_lengkap ?? '') }}">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="jenis_kelamin">Jenis Kelamin</label>
-                                    <input type="text" readonly name="jenis_kelamin" id="jenis_kelamin" class="form-control" value="{{ old('jenis_kelamin') }}">
+                                    <input type="text" readonly name="jenis_kelamin" id="jenis_kelamin" class="form-control" value="{{ old('jenis_kelamin', $initialPerson->jenis_kelamin ?? '') }}">
                                 </div>
                             </div>
                         </div>
@@ -403,13 +483,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="tempat_lahir">Tempat Lahir</label>
-                                    <input type="text" readonly name="tempat_lahir" id="tempat_lahir" class="form-control" value="{{ old('tempat_lahir') }}">
+                                    <input type="text" readonly name="tempat_lahir" id="tempat_lahir" class="form-control" value="{{ old('tempat_lahir', $initialPerson->tempat_lahir ?? '') }}">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="tanggal_lahir">Tanggal Lahir</label>
-                                    <input type="text" readonly name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="{{ old('tanggal_lahir') }}">
+                                    <input type="text" readonly name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="{{ old('tanggal_lahir', $initialPerson->tanggal_lahir ?? '') }}">
                                 </div>
                             </div>
                         </div>
@@ -418,13 +498,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="status_penduduk">Status Perkawinan</label>
-                                    <input type="text" readonly name="status_penduduk" id="status_penduduk" class="form-control" value="{{ old('status_penduduk') }}">
+                                    <input type="text" readonly name="status_penduduk" id="status_penduduk" class="form-control" value="{{ old('status_penduduk', $initialPerson->status ?? '') }}">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="pekerjaan">Pekerjaan</label>
-                                    <input type="text" readonly name="pekerjaan" id="pekerjaan" class="form-control" value="{{ old('pekerjaan') }}">
+                                    <input type="text" readonly name="pekerjaan" id="pekerjaan" class="form-control" value="{{ old('pekerjaan', $initialPerson->pekerjaan ?? '') }}">
                                 </div>
                             </div>
                         </div>
@@ -433,19 +513,19 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="dusun">Dusun</label>
-                                    <input type="text" readonly name="dusun" id="dusun" class="form-control" value="{{ old('dusun') }}">
+                                    <input type="text" readonly name="dusun" id="dusun" class="form-control" value="{{ old('dusun', $initialPerson->dusun ?? '') }}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="rt">RT</label>
-                                    <input type="text" readonly name="rt" id="rt" class="form-control" value="{{ old('rt') }}">
+                                    <input type="text" readonly name="rt" id="rt" class="form-control" value="{{ old('rt', $initialPerson->rt ?? '') }}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="rw">RW</label>
-                                    <input type="text" readonly name="rw" id="rw" class="form-control" value="{{ old('rw') }}">
+                                    <input type="text" readonly name="rw" id="rw" class="form-control" value="{{ old('rw', $initialPerson->rw ?? '') }}">
                                 </div>
                             </div>
                         </div>
@@ -601,6 +681,116 @@
                         @endforelse
                     </div>
                 </div>
+
+                @if($isWargaAccount)
+                    <div id="paneSandi" class="{{ $activeTab === 'sandi' ? '' : 'd-none' }}">
+                        <div class="surat-form-card mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <h2 style="font-size: 19px; font-weight: 800; color: #1b365d; margin: 0;">
+                                    <i class="fa fa-whatsapp me-1" style="color: #15803d;"></i> WhatsApp Terverifikasi (OTP)
+                                </h2>
+                                @if(!empty(Auth::user()->wa_verified_at) && !empty(Auth::user()->no_hp))
+                                    <span class="badge text-bg-success px-2 py-1">
+                                        <i class="fa fa-check-circle me-1"></i> Terverifikasi: {{ Auth::user()->no_hp }}
+                                    </span>
+                                @endif
+                            </div>
+                            <p style="font-size: 13px; color: #475569; margin: 0 0 14px;">
+                                Nomor WhatsApp ini digunakan untuk menerima kode OTP 6 digit bila suatu saat Anda lupa kata sandi. Perubahan nomor wajib diverifikasi ulang dengan kode OTP.
+                            </p>
+
+                            <div id="waUpdateAlert" class="alert d-none py-2 px-3 mb-2" style="font-size: 12.5px; border-radius: 9px;"></div>
+
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-8">
+                                    <label for="waChangeInput">Ganti Nomor WhatsApp Aktif</label>
+                                    <input type="tel" inputmode="tel" id="waChangeInput" class="form-control"
+                                           value="{{ Auth::user()->no_hp }}" placeholder="Contoh: 081234567890">
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" id="btnSendChangeWaOtp" class="surat-submit-btn w-100" style="padding: 10px 14px;">
+                                        <i class="fa fa-whatsapp me-1"></i> Kirim OTP
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="waChangeVerifyWrap" class="d-none mt-3 pt-3 border-top">
+                                <div id="waChangeDemo" class="d-none p-2 rounded mb-2 small" style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e;"></div>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-8">
+                                        <label for="waChangeOtpInput">Masukkan Kode OTP 6 Digit</label>
+                                        <input type="text" inputmode="numeric" maxlength="6" id="waChangeOtpInput" class="form-control text-center fw-bold" style="letter-spacing: 5px;" placeholder="000000">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" id="btnVerifyChangeWaOtp" class="btn btn-success w-100 fw-bold" style="height: 42px; border-radius: 8px;">
+                                            <i class="fa fa-check-circle me-1"></i> Verifikasi WA
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="surat-form-card">
+                            <h2 style="font-size: 19px; font-weight: 800; color: #1b365d; margin: 0 0 6px;">
+                                Ubah Kata Sandi Akun Warga
+                            </h2>
+                            <p style="font-size: 13px; color: #475569; margin: 0 0 18px;">
+                                Perbarui kata sandi pribadi akun warga Anda kapan saja.
+                            </p>
+
+                            @if ($errors->has('current_password') || $errors->has('new_password'))
+                                <div class="alert alert-danger" style="border-radius: 8px;">
+                                    <ul style="margin: 0; padding-left: 18px;">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <form action="{{ route('surat.warga.password') }}" method="POST">
+                                @csrf
+                                <div class="mb-3">
+                                    <label for="current_password">Kata Sandi Saat Ini <span class="text-danger">*</span></label>
+                                    <div class="surat-pw-wrap">
+                                        <input type="password" id="current_password" name="current_password" class="form-control"
+                                               placeholder="Masukkan kata sandi saat ini" required>
+                                        <button type="button" class="surat-pw-toggle" data-surat-pw="current_password" aria-label="Tampilkan kata sandi saat ini">
+                                            <i class="fa fa-eye" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="new_password">Kata Sandi Baru <span class="text-danger">*</span></label>
+                                        <div class="surat-pw-wrap">
+                                            <input type="password" id="new_password" name="new_password" class="form-control"
+                                                   placeholder="Minimal 8 karakter" required>
+                                            <button type="button" class="surat-pw-toggle" data-surat-pw="new_password" aria-label="Tampilkan kata sandi baru">
+                                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="new_password_confirmation">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
+                                        <div class="surat-pw-wrap">
+                                            <input type="password" id="new_password_confirmation" name="new_password_confirmation" class="form-control"
+                                                   placeholder="Ulangi kata sandi baru" required>
+                                            <button type="button" class="surat-pw-toggle" data-surat-pw="new_password_confirmation" aria-label="Tampilkan konfirmasi kata sandi baru">
+                                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="surat-submit-btn">
+                                        <i class="fa fa-save me-1"></i> Simpan Kata Sandi Baru
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <div class="col-md-4">
@@ -639,7 +829,37 @@ document.addEventListener('DOMContentLoaded', function () {
     var statusEl = document.getElementById('nikStatus');
     var pilihSurat = document.getElementById('pilihsurat');
     var syaratSKU = document.getElementById('syaratSKU');
+    var pilihAnggotaKK = document.getElementById('pilihAnggotaKK');
+    var anggotaMap = @json($anggotaKK->keyBy('nik'));
     var fields = ['no_kk', 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_penduduk', 'pekerjaan', 'dusun', 'rt', 'rw'];
+
+    function fillPersonData(data) {
+        if (!data) return;
+        if (nikInput && data.nik) nikInput.value = data.nik;
+        document.getElementById('no_kk').value = data.no_kk || '';
+        document.getElementById('nama').value = data.nama_lengkap || '';
+        document.getElementById('jenis_kelamin').value = data.jenis_kelamin || '';
+        document.getElementById('tempat_lahir').value = data.tempat_lahir || '';
+        document.getElementById('tanggal_lahir').value = data.tanggal_lahir || '';
+        document.getElementById('status_penduduk').value = data.status || '';
+        document.getElementById('pekerjaan').value = data.pekerjaan || '';
+        document.getElementById('dusun').value = data.dusun || '';
+        document.getElementById('rt').value = data.rt || '';
+        document.getElementById('rw').value = data.rw || '';
+    }
+
+    if (pilihAnggotaKK) {
+        pilihAnggotaKK.addEventListener('change', function () {
+            var chosen = anggotaMap[pilihAnggotaKK.value];
+            if (chosen) {
+                fillPersonData(chosen);
+                if (statusEl) {
+                    statusEl.className = 'nik-status-pill nik-status-pill--ok';
+                    statusEl.textContent = 'Data ' + (chosen.nama_lengkap || 'pemohon') + ' (1 KK) terisi otomatis.';
+                }
+            }
+        });
+    }
 
     function clearFields() {
         fields.forEach(function (id) {
@@ -649,7 +869,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var debounceTimer = null;
-    if (nikInput) {
+    if (nikInput && !nikInput.readOnly) {
         nikInput.addEventListener('input', function () {
             var nik = nikInput.value.replace(/\D/g, '');
             if (nik !== nikInput.value) nikInput.value = nik;
@@ -708,6 +928,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var tabButtons = document.querySelectorAll('.surat-tab-btn');
     var paneAjukan = document.getElementById('paneAjukan');
     var paneRiwayat = document.getElementById('paneRiwayat');
+    var paneSandi = document.getElementById('paneSandi');
     var btnSwitchToAjukan = document.getElementById('btnSwitchToAjukan');
 
     function activateSuratTab(targetId) {
@@ -718,6 +939,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         if (paneAjukan) paneAjukan.classList.toggle('d-none', targetId !== 'paneAjukan');
         if (paneRiwayat) paneRiwayat.classList.toggle('d-none', targetId !== 'paneRiwayat');
+        if (paneSandi) paneSandi.classList.toggle('d-none', targetId !== 'paneSandi');
     }
 
     tabButtons.forEach(function (btn) {
@@ -731,6 +953,96 @@ document.addEventListener('DOMContentLoaded', function () {
             activateSuratTab('paneAjukan');
         });
     }
+
+    // Ganti & Verifikasi Nomor WhatsApp via OTP pada tab Ubah Kata Sandi
+    var btnSendChangeWa = document.getElementById('btnSendChangeWaOtp');
+    var btnVerifyChangeWa = document.getElementById('btnVerifyChangeWaOtp');
+    var waChangeInput = document.getElementById('waChangeInput');
+    var waChangeOtpInput = document.getElementById('waChangeOtpInput');
+    var waChangeVerifyWrap = document.getElementById('waChangeVerifyWrap');
+    var waChangeDemo = document.getElementById('waChangeDemo');
+    var waUpdateAlert = document.getElementById('waUpdateAlert');
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    function showWaAlert(msg, type) {
+        if (!waUpdateAlert) return;
+        waUpdateAlert.className = 'alert py-2 px-3 mb-2 alert-' + (type || 'info');
+        waUpdateAlert.textContent = msg;
+    }
+
+    if (btnSendChangeWa) {
+        btnSendChangeWa.addEventListener('click', function () {
+            var hp = (waChangeInput?.value || '').replace(/\D/g, '');
+            if (hp.length < 9) {
+                showWaAlert('Masukkan nomor WhatsApp aktif minimal 9 digit angka.', 'danger');
+                return;
+            }
+            btnSendChangeWa.disabled = true;
+            btnSendChangeWa.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Mengirim...';
+            fetch(@json(route('warga.setup.send-otp')), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfMeta },
+                body: JSON.stringify({ no_hp: hp })
+            })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.data.success) {
+                    showWaAlert(res.data.message || 'Gagal mengirim OTP.', 'danger');
+                    return;
+                }
+                showWaAlert(res.data.message || 'Kode OTP 6 digit telah dikirim ke WhatsApp Anda.', 'success');
+                waChangeVerifyWrap.classList.remove('d-none');
+                if (res.data.demo_otp) {
+                    waChangeDemo.classList.remove('d-none');
+                    waChangeDemo.innerHTML = '<strong>Mode Uji Lokal:</strong> Kode OTP <code style="font-size: 14px;">' + res.data.demo_otp + '</code>';
+                } else {
+                    waChangeDemo.classList.add('d-none');
+                }
+            })
+            .catch(function () { showWaAlert('Gangguan jaringan saat mengirim OTP.', 'danger'); })
+            .finally(function () {
+                btnSendChangeWa.disabled = false;
+                btnSendChangeWa.innerHTML = '<i class="fa fa-whatsapp me-1"></i> Kirim Ulang OTP';
+            });
+        });
+    }
+
+    if (btnVerifyChangeWa) {
+        btnVerifyChangeWa.addEventListener('click', function () {
+            var otp = (waChangeOtpInput?.value || '').replace(/\D/g, '');
+            if (otp.length !== 6) {
+                showWaAlert('Masukkan tepat 6 digit kode OTP.', 'danger');
+                return;
+            }
+            btnVerifyChangeWa.disabled = true;
+            fetch(@json(route('warga.setup.verify-otp')), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfMeta },
+                body: JSON.stringify({ otp: otp })
+            })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.data.success) {
+                    showWaAlert(res.data.message || 'Kode OTP tidak sesuai.', 'danger');
+                    return;
+                }
+                window.location.href = @json(route('surat', ['tab' => 'sandi']));
+            })
+            .catch(function () { showWaAlert('Gangguan jaringan saat memverifikasi OTP.', 'danger'); })
+            .finally(function () { btnVerifyChangeWa.disabled = false; });
+        });
+    }
+
+    document.querySelectorAll('[data-surat-pw]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.getAttribute('data-surat-pw'));
+            if (!input) return;
+            var isPw = input.type === 'password';
+            input.type = isPw ? 'text' : 'password';
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = isPw ? 'fa fa-eye-slash' : 'fa fa-eye';
+        });
+    });
 });
 </script>
 @endpush

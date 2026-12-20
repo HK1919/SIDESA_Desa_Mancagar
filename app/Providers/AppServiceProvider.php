@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -51,26 +49,24 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            if (! array_key_exists('surat_ktm', $data)) {
-                $view->with('surat_ktm', Surat::where('is_read', false)->count());
-            }
-
-            if (! array_key_exists('surat_ku', $data)) {
-                $view->with('surat_ku', Surat_KeteranganUsaha::where('is_read', false)->count());
-            }
-
-            if (! array_key_exists('surat_domisili', $data)) {
-                $view->with('surat_domisili', Surat_KeteranganDomisili::where('is_read', false)->count());
+            if (! array_key_exists('surat_ktm', $data) || ! array_key_exists('surat_ku', $data) || ! array_key_exists('surat_domisili', $data)) {
+                $counts = Surat::unreadCounts();
+                if (! array_key_exists('surat_ktm', $data)) {
+                    $view->with('surat_ktm', $counts['surat_ktm']);
+                }
+                if (! array_key_exists('surat_ku', $data)) {
+                    $view->with('surat_ku', $counts['surat_ku']);
+                }
+                if (! array_key_exists('surat_domisili', $data)) {
+                    $view->with('surat_domisili', $counts['surat_domisili']);
+                }
             }
 
             if (! array_key_exists('notifications', $data)) {
-                $notifications = collect()
-                    ->concat(Surat::where('is_read', false)->latest()->limit(5)->get())
-                    ->concat(Surat_KeteranganUsaha::where('is_read', false)->latest()->limit(5)->get())
-                    ->concat(Surat_KeteranganDomisili::where('is_read', false)->latest()->limit(5)->get())
-                    ->sortByDesc('created_at')
-                    ->take(10)
-                    ->values();
+                $notifications = Surat::where('is_read', false)
+                    ->latest()
+                    ->limit(10)
+                    ->get();
 
                 $view->with('notifications', $notifications);
             }

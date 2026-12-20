@@ -39,18 +39,18 @@
                     @if($notifList->count() > 0)
                         @foreach($notifList->take(6) as $notification)
                             @php
-                                if ($notification instanceof App\Models\Surat) {
-                                    $notifUrl = route('suratindex');
-                                    $notifLabel = 'SKTM';
-                                    $notifBadge = 'text-bg-info';
-                                } elseif ($notification instanceof App\Models\Surat_KeteranganUsaha) {
+                                if ($notification->jenis_surat === App\Models\Surat::JENIS_SKU) {
                                     $notifUrl = route('surat_keteranganusahaindex');
                                     $notifLabel = 'SKU';
                                     $notifBadge = 'text-bg-warning';
-                                } else {
+                                } elseif ($notification->jenis_surat === App\Models\Surat::JENIS_SKD) {
                                     $notifUrl = route('surat_keterangandomisiliindex');
                                     $notifLabel = 'Domisili';
                                     $notifBadge = 'text-bg-success';
+                                } else {
+                                    $notifUrl = route('suratindex');
+                                    $notifLabel = 'SKTM';
+                                    $notifBadge = 'text-bg-info';
                                 }
                             @endphp
                             <a href="{{ $notifUrl }}" class="dropdown-item notification-item py-2 border-bottom" data-id="{{ $notification->id }}">

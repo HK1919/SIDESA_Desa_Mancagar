@@ -3,6 +3,9 @@
     $cntSktm = $surat_ktm ?? 0;
     $cntSku = $surat_ku ?? 0;
     $cntDomisili = $surat_domisili ?? 0;
+    $cntWargaPending = $isAdmin && \Illuminate\Support\Facades\Schema::hasTable('warga_registrations')
+        ? \App\Models\WargaRegistration::where('status', 'pending')->count()
+        : 0;
     $sideUserName = Auth::user()->name ?? 'Pengguna';
     $sideInitials = strtoupper(substr(trim($sideUserName), 0, 1));
 @endphp
@@ -67,6 +70,15 @@
                     <a href="{{ route('pendudukindex') }}" class="nav-link {{ request()->routeIs('penduduk*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-users" aria-hidden="true"></i>
                         <span>Data Penduduk</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.warga-registrations.index') }}" class="nav-link {{ request()->routeIs('admin.warga-registrations.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-user-check" aria-hidden="true"></i>
+                        <span>Verifikasi Warga Baru</span>
+                        @if($cntWargaPending > 0)
+                            <span class="badge text-bg-warning ms-auto">{{ $cntWargaPending }}</span>
+                        @endif
                     </a>
                 </li>
                 <li class="nav-item">

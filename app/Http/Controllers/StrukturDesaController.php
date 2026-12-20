@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AparaturRequest;
 use App\Models\AparaturDesa;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,15 +12,7 @@ class StrukturDesaController extends Controller
 {
     private function notificationData(): array
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-
-        $notifications = Surat::where('is_read', false)->get()
-            ->merge(Surat_KeteranganUsaha::where('is_read', false)->get())
-            ->merge(Surat_KeteranganDomisili::where('is_read', false)->get());
-
-        return compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications');
+        return Surat::unreadNavbarData();
     }
 
     public function index(Request $request)

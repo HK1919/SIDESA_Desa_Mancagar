@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Models\AparaturDesa;
 use App\Models\KepalaDesa;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use chillerlan\QRCode\Common\EccLevel;
@@ -30,7 +28,7 @@ class SuratDocumentService
             'filename' => 'surat_keterangan_tidak_mampu',
         ],
         'sku' => [
-            'model' => Surat_KeteranganUsaha::class,
+            'model' => Surat::class,
             'view' => 'surat_KeteranganUsaha.cetak',
             'var' => 'surat__KeteranganUsaha',
             'label' => 'Surat Keterangan Usaha',
@@ -39,7 +37,7 @@ class SuratDocumentService
             'filename' => 'surat_keterangan_usaha',
         ],
         'skd' => [
-            'model' => Surat_KeteranganDomisili::class,
+            'model' => Surat::class,
             'view' => 'surat_KeteranganDomisili.cetak',
             'var' => 'surat__KeteranganDomisili',
             'label' => 'Surat Keterangan Domisili',
@@ -169,8 +167,7 @@ class SuratDocumentService
             return null;
         }
 
-        $modelClass = $meta['model'];
-        $doc = $modelClass::find($id);
+        $doc = Surat::jenis($jenis)->find($id);
         if (! $doc) {
             return null;
         }
@@ -189,20 +186,20 @@ class SuratDocumentService
             return null;
         }
 
-        foreach (self::TYPES as $jenis => $meta) {
-            $modelClass = $meta['model'];
-            $doc = $modelClass::where('verification_token', $cleanToken)->first();
-            if ($doc) {
-                return [
-                    'jenis' => $jenis,
-                    'meta' => $meta,
-                    'doc' => $doc,
-                    'nomor_surat' => $this->formatNomorSurat($doc, $meta['kode']),
-                ];
-            }
+        $doc = Surat::where('verification_token', $cleanToken)->first();
+        if (! $doc) {
+            return null;
         }
 
-        return null;
+        $jenis = (string) ($doc->jenis_surat ?: Surat::JENIS_SKTM);
+        $meta = self::TYPES[$jenis] ?? self::TYPES[Surat::JENIS_SKTM];
+
+        return [
+            'jenis' => $jenis,
+            'meta' => $meta,
+            'doc' => $doc,
+            'nomor_surat' => $this->formatNomorSurat($doc, $meta['kode']),
+        ];
     }
 
     public function maskNik(?string $nik): string

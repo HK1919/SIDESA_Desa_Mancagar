@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AparaturDesa;
 use App\Models\KepalaDesa;
+use App\Models\Penduduk;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use App\Services\SuratDocumentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,22 +12,11 @@ use Illuminate\Support\Facades\Validator;
 
 class SuratController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $status = $request->get('status');
+        $query = Surat::sktm()->with('user')->orderBy('id', 'desc');
 
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        $query = Surat::with('user')->orderBy('id', 'desc');
         if ($status && in_array($status, ['Pending', 'Approve', 'Cancel'], true)) {
             $query->where('status', $status);
         }
@@ -38,149 +25,116 @@ class SuratController extends Controller
         if ($cari !== '') {
             $query->where(function ($q) use ($cari) {
                 $q->where('nik', 'LIKE', "%{$cari}%")
-                  ->orWhere('nama', 'LIKE', "%{$cari}%");
+                    ->orWhere('nama', 'LIKE', "%{$cari}%");
             });
         }
 
         $surat = $query->paginate(15)->withQueryString();
 
-        return view('surat.index', compact('surat', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('surat.index', array_merge(
+            compact('surat'),
+            Surat::unreadNavbarData()
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_sku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_sku);
-
-        return view('surat.create', compact('surat_ktm', 'surat_ku', 'notifications'));
+        return view('surat.create', Surat::unreadNavbarData());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             'nik' => 'required|min:16|max:16',
-            'pilihsurat' => 'required|in:Surat Keterangan Tidak Mampu,Surat Keterangan Usaha',
+            'pilihsurat' => 'required|in:Surat Keterangan Tidak Mampu,Surat Keterangan Usaha,Surat Keterangan Domisili',
+            'bidang_usaha' => 'nullable|string|max:255|required_if:pilihsurat,Surat Keterangan Usaha',
             'no_hp' => 'required',
-            'read' => 'in:false,Surat Keterangan Usaha',
             'permohonan' => 'required',
-
         ]);
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
-        $surat = $request->get('pilihsurat');
-        if ($request->get('pilihsurat') === 'Surat Keterangan Tidak Mampu') {
-            $surat = new Surat();
-            $surat->nik = $request->get('nik');
-            $surat->no_kk = $request->get('no_kk');
-            $surat->nama = $request->get('nama');
-            $surat->pilihsurat = $request->get('pilihsurat');
-            $surat->permohonan = $request->get('permohonan');
-            $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Pending';
-            $surat->user_id = Auth::user()->id;
-            $surat->is_read = false;
-            $surat->save();
 
-            //     // Kirim notifikasi ke admin
-            // $admin = Navbar::first(); // Anda bisa mengganti ini dengan logika pemilihan admin yang sesuai
-            // $admin->notify(new SuratCreated($surat));
-            return redirect()->route('suratindex');
+        $penduduk = Penduduk::where('nik', $request->get('nik'))->first();
+        $kepalaDesa = KepalaDesa::orderBy('id')->first();
+        $jenisSurat = Surat::jenisFromLabel($request->get('pilihsurat')) ?? Surat::JENIS_SKTM;
 
-        } elseif ($request->get('pilihsurat') === 'Surat Keterangan Usaha') {
-            $surat = new Surat_KeteranganUsaha();
-            $surat->nik = $request->get('nik');
-            $surat->no_kk = $request->get('no_kk');
-            $surat->nama = $request->get('nama');
-
-            $surat->pilihsurat = $request->get('pilihsurat');
-
-            $surat->permohonan = $request->get('permohonan');
-            $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Pending';
-            $surat->user_id = Auth::user()->id;
-            $surat->is_read = false;
-            $surat->save();
-
-            return redirect()->route('suratindex');
-        }
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        $surat = Surat::FindOrFail($id);
-
-        return view('surat.edit', compact('surat'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        // Validasi data input
-        $validator = Validator::make($request->all(), [
-            'nik' => 'required|min:16|max:16',
-            'pilihsurat' => 'required|in:Surat Keterangan Tidak Mampu,Surat Keterangan Usaha',
-            'no_hp' => 'required',
-        ]);
-
-        // Periksa apakah validasi gagal
-        if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
-        }
-
-        // Cari surat berdasarkan ID
-        $surat = Surat::findOrFail($id);
-
-        // Update data surat
-        $surat->pilihsurat = $request->get('pilihsurat');
+        $surat = new Surat();
+        $surat->jenis_surat = $jenisSurat;
+        $surat->nik = $request->get('nik');
+        $surat->no_kk = $penduduk->no_kk ?? ($request->get('no_kk') ?? '-');
+        $surat->nama = $penduduk->nama_lengkap ?? ($request->get('nama') ?? '-');
+        $surat->jenis_kelamin = $penduduk->jenis_kelamin ?? '-';
+        $surat->tempat_lahir = $penduduk->tempat_lahir ?? '-';
+        $surat->tanggal_lahir = ! empty($penduduk?->tanggal_lahir)
+            ? date('Y-m-d', strtotime($penduduk->tanggal_lahir))
+            : date('Y-m-d');
+        $surat->status_penduduk = $penduduk->status ?? '-';
+        $surat->pekerjaan = $penduduk->pekerjaan ?? '-';
+        $surat->dusun = $penduduk->dusun ?? '-';
+        $surat->rt = $penduduk->rt ?? '-';
+        $surat->rw = $penduduk->rw ?? '-';
+        $surat->id_kades = $kepalaDesa ? $kepalaDesa->id : 1;
+        $surat->nama_ttd = $kepalaDesa->nama_ttd ?? 'Kepala Desa Mancagar';
+        $surat->ttd = $kepalaDesa->ttd ?? '-';
+        $surat->bidang_usaha = $jenisSurat === Surat::JENIS_SKU ? $request->get('bidang_usaha') : null;
+        $surat->permohonan = $request->get('permohonan');
         $surat->no_hp = $request->get('no_hp');
-        $surat->user_id = Auth::user()->id;
-
+        $surat->status = 'Pending';
+        $surat->user_id = Auth::id();
+        $surat->is_read = false;
         $surat->save();
 
         return redirect()->route('suratindex');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    public function edit($id)
+    {
+        $surat = Surat::findOrFail($id);
+
+        return view('surat.edit', compact('surat'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'pilihsurat' => 'required|in:Surat Keterangan Tidak Mampu,Surat Keterangan Usaha,Surat Keterangan Domisili',
+            'no_hp' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $surat = Surat::findOrFail($id);
+        $surat->jenis_surat = Surat::jenisFromLabel($request->get('pilihsurat')) ?? $surat->jenis_surat;
+        if ($surat->jenis_surat !== Surat::JENIS_SKU) {
+            $surat->bidang_usaha = null;
+        }
+        $surat->no_hp = $request->get('no_hp');
+        $surat->save();
+
+        return redirect()->route('suratindex')->with('success', 'Data surat berhasil diperbarui.');
+    }
+
     public function destroy($id)
     {
-        $surat = Surat::FindOrFail($id);
+        $surat = Surat::sktm()->findOrFail($id);
         $surat->delete();
 
-        return redirect()->route('suratindex');
+        return redirect()->route('suratindex')->with('success', 'Data surat berhasil dihapus.');
     }
 
     public function cetak_surat($id, SuratDocumentService $docService)
     {
-        $surat = Surat::findOrFail($id);
-        $pdf = $docService->buildPdf('sktm', $surat);
+        $surat = Surat::sktm()->findOrFail($id);
+        $pdf = $docService->buildPdf(Surat::JENIS_SKTM, $surat);
 
         return $pdf->stream('surat_keterangan_tidak_mampu.pdf');
     }
@@ -192,10 +146,9 @@ class SuratController extends Controller
         $image_type_aux = explode('image/', $image_parts[0]);
         $image_type = $image_type_aux[1];
         $image_base64 = base64_decode($image_parts[1]);
-        $file = $folderPath.uniqid().'.'.$image_type;
+        $file = $folderPath . uniqid() . '.' . $image_type;
         file_put_contents($file, $image_base64);
 
         return back()->with('success', 'success Full upload signature');
-
     }
 }

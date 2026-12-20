@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Berita;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,21 +16,13 @@ class BeritaController extends Controller
      */
     public function index(Request $request)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         $berita = Berita::orderBy('created_at', 'desc')->paginate(7);
         $cari = $request->get('keyword');
         if ($cari) {
             $berita = Berita::where('judul', 'LIKE', "%$cari%")->paginate(7);
         }
 
-        return view('berita.index', compact('berita', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('berita.index', array_merge(compact('berita'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -40,16 +30,7 @@ class BeritaController extends Controller
      */
     public function create()
     {
-
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        return view('berita.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('berita.create', Surat::unreadNavbarData());
     }
 
     /**
@@ -93,16 +74,9 @@ class BeritaController extends Controller
      */
     public function edit($slug)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
         $berita = Berita::where('slug', $slug)->first();
 
-        return view('berita.edit', compact('berita', 'surat_ktm', 'surat_domisili', 'surat_ku', 'notifications'));
+        return view('berita.edit', array_merge(compact('berita'), Surat::unreadNavbarData()));
     }
 
     /**

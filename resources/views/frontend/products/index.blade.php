@@ -15,81 +15,135 @@
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 20px 22px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-        }
-
-        .product-filter-row {
+            padding: 14px 18px;
+            margin-bottom: 26px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
             align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .product-cat-chips {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .product-cat-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.16s ease;
+        }
+
+        .product-cat-chip:hover {
+            border-color: #1b365d;
+            color: #1b365d;
+            text-decoration: none;
+        }
+
+        .product-cat-chip.is-active {
+            background: #1b365d;
+            border-color: #1b365d;
+            color: #ffffff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .product-search-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 260px;
+            max-width: 360px;
+        }
+
+        .product-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-search-wrap i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13.5px;
+            pointer-events: none;
         }
 
         .product-search-input {
-            flex: 1 1 260px;
-            height: 42px;
+            width: 100%;
+            height: 40px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 0 14px;
-            font-size: 14px;
+            border-radius: 10px;
+            padding: 0 12px 0 36px;
+            font-size: 13.5px;
             color: #0f172a;
+            background: #f8fafc;
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .product-select {
-            flex: 0 1 220px;
-            height: 42px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 0 12px;
-            font-size: 14px;
-            color: #0f172a;
+        .product-search-input:focus {
+            outline: none;
             background: #ffffff;
+            border-color: #1b365d;
+            box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.08);
         }
 
         .product-filter-btn {
-            height: 42px;
-            padding: 0 22px;
+            height: 40px;
+            padding: 0 18px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #1b365d;
             color: #ffffff;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.18s ease;
+            white-space: nowrap;
+            transition: background-color 0.16s ease;
         }
 
         .product-filter-btn:hover {
             background: #b45309;
         }
 
-        .product-cat-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 14px;
-            padding-top: 14px;
-            border-top: 1px solid #f1f5f9;
-        }
-
-        .product-cat-chip {
-            display: inline-block;
+        .product-reset-btn {
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #b45309;
             font-size: 12.5px;
             font-weight: 700;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            color: #475569;
+            display: inline-flex;
+            align-items: center;
             text-decoration: none;
-            transition: all 0.18s ease;
+            white-space: nowrap;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
         }
 
-        .product-cat-chip:hover,
-        .product-cat-chip.is-active {
-            background: #1b365d;
-            color: #ffffff;
+        .product-reset-btn:hover {
+            border-color: #b45309;
+            background: #fef3c7;
+            color: #92400e;
             text-decoration: none;
         }
 
@@ -283,25 +337,23 @@
 
         @media (max-width: 767px) {
             .product-filter-bar {
-                padding: 16px;
-            }
-            .product-search-input,
-            .product-select,
-            .product-filter-btn {
-                flex: 1 1 100%;
-                width: 100%;
+                padding: 14px;
+                gap: 12px;
             }
             .product-cat-chips {
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
+                width: 100%;
                 padding-bottom: 4px;
             }
             .product-cat-chip {
                 flex-shrink: 0;
-                min-height: 40px;
-                display: inline-flex;
-                align-items: center;
+                min-height: 38px;
+            }
+            .product-search-form {
+                flex: 1 1 100%;
+                max-width: 100%;
             }
         }
 
@@ -350,27 +402,7 @@
             </div>
 
             <div class="product-filter-bar">
-                <form method="GET" action="{{ route('produk.index') }}">
-                    <div class="product-filter-row">
-                        <input type="text" name="q" class="product-search-input" placeholder="Cari nama produk desa..." value="{{ $search }}">
-                        <select name="kategori" class="product-select">
-                            <option value="">Semua Kategori</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->slug }}" {{ $selectedCategory === $category->slug ? 'selected' : '' }}>
-                                    {{ $category->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="product-filter-btn">
-                            <i class="fa fa-search"></i> Filter Produk
-                        </button>
-                        @if ($search || $selectedCategory)
-                            <a href="{{ route('produk.index') }}" style="font-size: 13px; font-weight: 700; color: #b45309;">Reset</a>
-                        @endif
-                    </div>
-                </form>
-
-                <div class="product-cat-chips">
+                <div class="product-cat-chips" role="navigation" aria-label="Kategori Produk">
                     <a href="{{ route('produk.index', array_filter(['q' => $search])) }}"
                        class="product-cat-chip {{ empty($selectedCategory) ? 'is-active' : '' }}">
                         Semua Produk
@@ -382,6 +414,25 @@
                         </a>
                     @endforeach
                 </div>
+
+                <form method="GET" action="{{ route('produk.index') }}" class="product-search-form" role="search">
+                    @if (!empty($selectedCategory))
+                        <input type="hidden" name="kategori" value="{{ $selectedCategory }}">
+                    @endif
+                    <div class="product-search-wrap">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="search"
+                               name="q"
+                               class="product-search-input"
+                               placeholder="Cari nama produk..."
+                               aria-label="Cari nama produk desa"
+                               value="{{ $search }}">
+                    </div>
+                    <button type="submit" class="product-filter-btn">Cari</button>
+                    @if ($search || $selectedCategory)
+                        <a href="{{ route('produk.index') }}" class="product-reset-btn" title="Reset pencarian dan kategori">Reset</a>
+                    @endif
+                </form>
             </div>
 
             @if ($products->isEmpty())

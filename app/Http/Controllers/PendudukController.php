@@ -7,10 +7,9 @@ use App\Http\Requests\PendudukRequest;
 use App\Imports\PendudukImport;
 use App\Models\Penduduk;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Barryvdh\DomPDF\Facade\Pdf; // Import the PDF facade
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -21,17 +20,6 @@ class PendudukController extends Controller
      */
     public function index(Request $request)
     {
-        // Menghitung notifikasi
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-
-        // Mengambil data notifikasi
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         // Inisialisasi data penduduk
         $penduduk = Penduduk::query();
 
@@ -57,7 +45,7 @@ class PendudukController extends Controller
         // Melakukan paginasi pada hasil pencarian
         $penduduk = $penduduk->paginate(15);
 
-        return view('penduduk.index', compact('penduduk', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('penduduk.index', array_merge(compact('penduduk'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -65,15 +53,7 @@ class PendudukController extends Controller
      */
     public function create()
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
-        return view('penduduk.create', compact('surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('penduduk.create', Surat::unreadNavbarData());
     }
 
     /**
@@ -108,15 +88,9 @@ class PendudukController extends Controller
      */
     public function show($id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_sku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_sku);
         $penduduk = Penduduk::FindOrFail($id);
 
-        return view('penduduk.detail', compact('penduduk', 'surat_ktm', 'surat_ku', 'notifications'));
+        return view('penduduk.detail', array_merge(compact('penduduk'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -124,17 +98,9 @@ class PendudukController extends Controller
      */
     public function edit($id)
     {
-        $surat_ktm = Surat::where('is_read', false)->count();
-        $surat_ku = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $surat_domisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notifications_sktm = Surat::where('is_read', false)->get();
-        $notifications_ku = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notifications_domisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-        $notifications = $notifications_sktm->merge($notifications_ku)->merge($notifications_domisili);
-
         $penduduk = Penduduk::FindOrFail($id);
 
-        return view('penduduk.edit', compact('penduduk', 'surat_ktm', 'surat_ku', 'surat_domisili', 'notifications'));
+        return view('penduduk.edit', array_merge(compact('penduduk'), Surat::unreadNavbarData()));
     }
 
     /**
@@ -178,9 +144,23 @@ class PendudukController extends Controller
 
     public function ajax(Request $request, $nik)
     {
+        $user = Auth::user();
         $data = Penduduk::where('nik', $nik)->first();
+
         if (! $data) {
             return response()->json(['error' => 'Data tidak ditemukan'], 404);
+        }
+
+        if ($user && ! $user->isAdmin()) {
+            $myPenduduk = ! empty($user->nik)
+                ? Penduduk::where('nik', $user->nik)->first()
+                : null;
+
+            if (! $myPenduduk || $myPenduduk->no_kk !== $data->no_kk) {
+                return response()->json([
+                    'error' => 'Akses ditolak. Anda hanya dapat mengajukan surat untuk diri sendiri atau anggota dalam 1 Kartu Keluarga (KK).',
+                ], 403);
+            }
         }
 
         return response()->json($data);

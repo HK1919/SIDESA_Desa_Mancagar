@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\AdminELearningController;
+use App\Http\Controllers\AdminWargaRegistrationController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AgendaKarangtarunaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\UserRegisterController;
+use App\Http\Controllers\Auth\WargaPasswordResetController;
+use App\Http\Controllers\Auth\WargaSetupController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ELearningController;
@@ -66,10 +69,30 @@ Auth::routes(['register' => false]);
 Route::get('/register/user', [UserRegisterController::class, 'showRegisterForm'])->name('register.user');
 Route::post('/register/user', [UserRegisterController::class, 'register'])->name('register.user.submit');
 
+// Reset Kata Sandi Warga Mandiri via OTP WhatsApp (Fonnte)
+Route::post('/lupa-sandi/kirim-otp', [WargaPasswordResetController::class, 'sendOtp'])
+    ->middleware('throttle:10,1')
+    ->name('warga.password.otp.send');
+Route::post('/lupa-sandi/verifikasi-reset', [WargaPasswordResetController::class, 'verifyAndReset'])
+    ->middleware('throttle:10,1')
+    ->name('warga.password.otp.verify');
+
 // Route layanan surat & pencarian NIK otomatis (wajib login semua peran)
 Route::group(['middleware' => ['auth']], function () {
+    // Penyiapan keamanan wajib 1x (verifikasi WA OTP + sandi pribadi)
+    Route::get('akun-warga/penyiapan', [WargaSetupController::class, 'show'])->name('warga.setup.show');
+    Route::post('akun-warga/penyiapan/kirim-otp', [WargaSetupController::class, 'sendWaOtp'])
+        ->middleware('throttle:10,1')
+        ->name('warga.setup.send-otp');
+    Route::post('akun-warga/penyiapan/verifikasi-wa', [WargaSetupController::class, 'verifyWaOtp'])
+        ->middleware('throttle:10,1')
+        ->name('warga.setup.verify-otp');
+    Route::post('akun-warga/penyiapan/simpan-sandi', [WargaSetupController::class, 'completePasswordSetup'])
+        ->name('warga.setup.password');
+
     Route::get('surat', [TampilanuserController::class, 'surat'])->name('surat');
     Route::post('store', [TampilanuserController::class, 'store'])->name('suratsimpan');
+    Route::post('surat/ganti-password', [TampilanuserController::class, 'updatePasswordWarga'])->name('surat.warga.password');
     Route::get('surat/unduh/{jenis}/{id}', [TampilanuserController::class, 'unduhSuratWarga'])
         ->name('surat.warga.unduh')
         ->whereIn('jenis', ['sktm', 'sku', 'skd'])
@@ -132,6 +155,16 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         Route::get('export_excel', [PendudukController::class, 'export_excel'])->name('pendudukexport');
         Route::get('export_pdf', [PendudukController::class, 'export_pdf'])->name('pendudukexportpdf');
         Route::post('import_excel', [PendudukController::class, 'import_excel'])->name('pendudukimport');
+    });
+
+    Route::group([
+        'prefix' => 'verifikasi-warga',
+        'as' => 'admin.warga-registrations.',
+    ], function () {
+        Route::get('/', [AdminWargaRegistrationController::class, 'index'])->name('index');
+        Route::post('/{id}/approve', [AdminWargaRegistrationController::class, 'approve'])->name('approve');
+        Route::post('/{id}/reject', [AdminWargaRegistrationController::class, 'reject'])->name('reject');
+        Route::delete('/{id}', [AdminWargaRegistrationController::class, 'destroy'])->name('destroy');
     });
 
     Route::group([
@@ -200,6 +233,7 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
         Route::post('store', [UserController::class, 'store'])->name('userstore');
         Route::get('edit/{id}', [UserController::class, 'edit'])->name('useredit');
         Route::put('store/{id}', [UserController::class, 'update'])->name('userupdate');
+        Route::post('reset-password-warga/{id}', [UserController::class, 'resetPasswordWarga'])->name('user.reset-default');
         Route::delete('delete/{id}', [UserController::class, 'destroy'])->name('userdelete');
     });
 

@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\SuratCreated;
 use App\Models\Agenda;
-use App\Models\Agenda_karangtaruna;
 use App\Models\AparaturDesa;
 use App\Models\Berita;
 use App\Models\Galery;
@@ -12,13 +10,13 @@ use App\Models\KepalaDesa;
 use App\Models\Penduduk;
 use App\Models\Potensi_desa;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use App\Services\SuratDocumentService;
+use App\Services\WhatsAppOtpService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -47,8 +45,8 @@ class TampilanuserController extends Controller
         });
 
         $berita = Berita::with('user:id,level')->latest()->simplePaginate(3);
-        $agenda = Agenda::latest()->limit(3)->get();
-        $agenda_karangtaruna = Agenda_karangtaruna::latest()->limit(3)->get();
+        $agenda = Agenda::desa()->latest()->limit(3)->get();
+        $agenda_karangtaruna = Agenda::karangtaruna()->latest()->limit(3)->get();
         $kepalaDesa = AparaturDesa::query()
             ->where('posisi', 'kepala_desa')
             ->where('is_active', true)
@@ -238,7 +236,7 @@ class TampilanuserController extends Controller
     // user agenda
     public function main_agenda()
     {
-        $agenda = Agenda::latest()->get();
+        $agenda = Agenda::desa()->latest()->get();
         $galery = Galery::latest()->get();
 
         return view('frontend.main_agenda', compact('agenda', 'galery'));
@@ -246,7 +244,7 @@ class TampilanuserController extends Controller
 
     public function detail_agenda($judul)
     {
-        $agenda = Agenda::where('judul', $judul)->first();
+        $agenda = Agenda::desa()->where('judul', $judul)->first();
 
         return view('frontend.detail_agenda', compact('agenda'));
     }
@@ -254,7 +252,7 @@ class TampilanuserController extends Controller
     // user agenda karangtaruna
     public function main_agenda_karangtaruna()
     {
-        $agenda_karangtaruna = Agenda_karangtaruna::latest()->get();
+        $agenda_karangtaruna = Agenda::karangtaruna()->latest()->get();
         $galery = Galery::latest()->get();
 
         return view('frontend.main_agenda_karangtaruna', compact('agenda_karangtaruna', 'galery'));
@@ -262,7 +260,7 @@ class TampilanuserController extends Controller
 
     public function detail_agenda_karangtaruna($judul)
     {
-        $agenda_karangtaruna = Agenda_karangtaruna::where('judul', $judul)->first();
+        $agenda_karangtaruna = Agenda::karangtaruna()->where('judul', $judul)->first();
 
         return view('frontend.detail_agenda_karangtaruna', compact('agenda_karangtaruna'));
     }
@@ -286,45 +284,109 @@ class TampilanuserController extends Controller
 
     public function surat(Request $request, SuratDocumentService $docService)
     {
-        $userId = Auth::id();
-        $riwayat = collect();
+        $user = Auth::user();
+        if ($user && $user->needsCitizenSecuritySetup()) {
+            return redirect()->route('warga.setup.show');
+        }
+        $userId = $user->id;
+        $isWargaAccount = ! $user->isAdmin();
+        $myPenduduk = null;
+        $anggotaKK = collect();
 
-        foreach (SuratDocumentService::TYPES as $jenis => $meta) {
-            $modelClass = $meta['model'];
-            $items = $modelClass::where('user_id', $userId)->latest()->get();
-            foreach ($items as $item) {
-                $token = $item->verification_token;
-                if (($item->status ?? '') === 'Approve' && empty($token)) {
-                    $token = $docService->ensureVerificationToken($item);
-                }
-
-                $riwayat->push([
-                    'id' => $item->id,
-                    'jenis' => $jenis,
-                    'short' => $meta['short'],
-                    'label' => $meta['label'],
-                    'kode' => $meta['kode'],
-                    'nomor_surat' => ($item->status ?? '') === 'Approve'
-                        ? $docService->formatNomorSurat($item, $meta['kode'])
-                        : null,
-                    'nama' => $item->nama,
-                    'nik' => $item->nik,
-                    'permohonan' => $item->permohonan,
-                    'bidang_usaha' => $item->bidang_usaha ?? null,
-                    'status' => $item->status ?? 'Pending',
-                    'catatan_admin' => $item->catatan_admin ?? null,
-                    'verification_token' => $token,
-                    'created_at' => $item->created_at,
-                    'reviewed_at' => $item->reviewed_at ?? null,
-                ]);
+        if ($isWargaAccount && ! empty($user->nik)) {
+            $myPenduduk = Penduduk::where('nik', $user->nik)->first();
+            if ($myPenduduk && ! empty($myPenduduk->no_kk)) {
+                $anggotaKK = Penduduk::where('no_kk', $myPenduduk->no_kk)
+                    ->orderByRaw('CASE WHEN nik = ? THEN 0 ELSE 1 END', [$myPenduduk->nik])
+                    ->orderBy('nama_lengkap')
+                    ->get();
+            } elseif ($myPenduduk) {
+                $anggotaKK = collect([$myPenduduk]);
             }
         }
 
-        $riwayatSurat = $riwayat->sortByDesc('created_at')->values();
-        $approvedCount = $riwayatSurat->where('status', 'Approve')->count();
-        $activeTab = $request->query('tab') === 'riwayat' ? 'riwayat' : 'ajukan';
+        $riwayat = collect();
+        $items = Surat::where('user_id', $userId)->latest()->get();
 
-        return view('frontend.buat_surat', compact('riwayatSurat', 'approvedCount', 'activeTab'));
+        foreach ($items as $item) {
+            $jenis = (string) ($item->jenis_surat ?: Surat::JENIS_SKTM);
+            $meta = SuratDocumentService::TYPES[$jenis] ?? SuratDocumentService::TYPES[Surat::JENIS_SKTM];
+            $token = $item->verification_token;
+            if (($item->status ?? '') === 'Approve' && empty($token)) {
+                $token = $docService->ensureVerificationToken($item);
+            }
+
+            $riwayat->push([
+                'id' => $item->id,
+                'jenis' => $jenis,
+                'short' => $meta['short'],
+                'label' => $meta['label'],
+                'kode' => $meta['kode'],
+                'nomor_surat' => ($item->status ?? '') === 'Approve'
+                    ? $docService->formatNomorSurat($item, $meta['kode'])
+                    : null,
+                'nama' => $item->nama,
+                'nik' => $item->nik,
+                'permohonan' => $item->permohonan,
+                'bidang_usaha' => $item->bidang_usaha ?? null,
+                'status' => $item->status ?? 'Pending',
+                'catatan_admin' => $item->catatan_admin ?? null,
+                'verification_token' => $token,
+                'created_at' => $item->created_at,
+                'reviewed_at' => $item->reviewed_at ?? null,
+            ]);
+        }
+
+        $riwayatSurat = $riwayat->values();
+        $approvedCount = $riwayatSurat->where('status', 'Approve')->count();
+        $tabParam = $request->query('tab');
+        $activeTab = in_array($tabParam, ['ajukan', 'riwayat', 'sandi'], true) ? $tabParam : 'ajukan';
+
+        return view('frontend.buat_surat', compact(
+            'riwayatSurat',
+            'approvedCount',
+            'activeTab',
+            'isWargaAccount',
+            'myPenduduk',
+            'anggotaKK'
+        ));
+    }
+
+    public function updatePasswordWarga(Request $request)
+    {
+        $user = Auth::user();
+        $request->validate([
+            'current_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed',
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'new_password.required' => 'Kata sandi baru wajib diisi.',
+            'new_password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        $currentInput = (string) $request->input('current_password');
+        $validCurrent = Hash::check($currentInput, $user->password);
+
+        if (! $validCurrent && ! $user->has_custom_password && ! empty($user->nik)) {
+            $penduduk = Penduduk::where('nik', $user->nik)->first();
+            if ($penduduk) {
+                $validCurrent = \App\Models\User::matchesDefaultCitizenPassword($penduduk, $currentInput);
+            }
+        }
+
+        if (! $validCurrent) {
+            return redirect()->route('surat', ['tab' => 'sandi'])
+                ->withErrors(['current_password' => 'Kata sandi saat ini tidak sesuai.']);
+        }
+
+        $user->password = Hash::make($request->input('new_password'));
+        $user->has_custom_password = true;
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        return redirect()->route('surat', ['tab' => 'sandi'])
+            ->with('status', 'Kata sandi akun Anda berhasil diperbarui.');
     }
 
     public function unduhSuratWarga(Request $request, string $jenis, $id, SuratDocumentService $docService)
@@ -382,10 +444,14 @@ class TampilanuserController extends Controller
 
     public function store(Request $request)
     {
+        if (Auth::user() && Auth::user()->needsCitizenSecuritySetup()) {
+            return redirect()->route('warga.setup.show');
+        }
 
         $validator = Validator::make($request->all(), [
             'nik' => 'required|min:16|max:16',
             'pilihsurat' => 'required|in:Surat Keterangan Tidak Mampu,Surat Keterangan Usaha,Surat Keterangan Domisili',
+            'bidang_usaha' => 'nullable|string|max:255|required_if:pilihsurat,Surat Keterangan Usaha',
             'no_hp' => 'required',
             'read' => 'in:false,Surat Keterangan Usaha',
             'permohonan' => 'required',
@@ -394,126 +460,84 @@ class TampilanuserController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
-        $surat = $request->get('pilihsurat');
-        if ($request->get('pilihsurat') === 'Surat Keterangan Tidak Mampu') {
-            $surat = new Surat();
-            $surat->nik = $request->get('nik');
-            $surat->no_kk = $request->get('no_kk');
-            $surat->nama = $request->get('nama');
-            $surat->jenis_kelamin = $request->get('jenis_kelamin');
-            $surat->tempat_lahir = $request->get('tempat_lahir');
-            $surat->tanggal_lahir = date('Y-m-d', strtotime($request->get('tanggal_lahir')));
-            $surat->status_penduduk = $request->get('status_penduduk');
-            $surat->pekerjaan = $request->get('pekerjaan');
-            $surat->dusun = $request->get('dusun');
-            $surat->rt = $request->get('rt');
-            $surat->rw = $request->get('rw');
 
-            $surat->id_kades = 1;
-
-            $kepalaDesa = KepalaDesa::find(1); // Ambil data kepala desa sesuai id_kades
-
-            if ($kepalaDesa) {
-                $surat->nama_ttd = $kepalaDesa->nama_ttd;
-                $surat->ttd = $kepalaDesa->ttd;
-            }
-            $surat->pilihsurat = $request->get('pilihsurat');
-            $surat->permohonan = $request->get('permohonan');
-            $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Pending';
-            $surat->user_id = Auth::user()->id;
-            $surat->is_read = false;
-            $surat->save();
-
-            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat SKTM berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
-        } elseif ($request->get('pilihsurat') === 'Surat Keterangan Usaha') {
-            $surat = new Surat_KeteranganUsaha();
-            $surat->nik = $request->get('nik');
-            $surat->no_kk = $request->get('no_kk');
-            $surat->nama = $request->get('nama');
-            $surat->jenis_kelamin = $request->get('jenis_kelamin');
-            $surat->tempat_lahir = $request->get('tempat_lahir');
-            $surat->tanggal_lahir = date('Y-m-d', strtotime($request->get('tanggal_lahir')));
-            $surat->status_penduduk = $request->get('status_penduduk');
-            $surat->pekerjaan = $request->get('pekerjaan');
-            $surat->dusun = $request->get('dusun');
-            $surat->rt = $request->get('rt');
-            $surat->rw = $request->get('rw');
-
-            $surat->id_kades = 1;
-
-            $kepalaDesa = KepalaDesa::find(1); // Ambil data kepala desa sesuai id_kades
-
-            if ($kepalaDesa) {
-                $surat->nama_ttd = $kepalaDesa->nama_ttd;
-                $surat->ttd = $kepalaDesa->ttd;
-            }
-
-            $surat->pilihsurat = $request->get('pilihsurat');
-
-            $surat->permohonan = $request->get('permohonan');
-            $surat->no_hp = $request->get('no_hp');
-            $surat->bidang_usaha = $request->get('bidang_usaha');
-            $surat->status = 'Pending';
-            $surat->user_id = Auth::user()->id;
-            $surat->is_read = false;
-            $surat->save();
-
-            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat SKU berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
-        } elseif ($request->get('pilihsurat') === 'Surat Keterangan Domisili') {
-            $surat = new Surat_KeteranganDomisili();
-            $surat->nik = $request->get('nik');
-            $surat->no_kk = $request->get('no_kk');
-            $surat->nama = $request->get('nama');
-            $surat->jenis_kelamin = $request->get('jenis_kelamin');
-            $surat->tempat_lahir = $request->get('tempat_lahir');
-            $surat->tanggal_lahir = date('Y-m-d', strtotime($request->get('tanggal_lahir')));
-            $surat->status_penduduk = $request->get('status_penduduk');
-            $surat->pekerjaan = $request->get('pekerjaan');
-            $surat->dusun = $request->get('dusun');
-            $surat->rt = $request->get('rt');
-            $surat->rw = $request->get('rw');
-
-            $surat->id_kades = 1;
-
-            $kepalaDesa = KepalaDesa::find(1); // Ambil data kepala desa sesuai id_kades
-
-            if ($kepalaDesa) {
-                $surat->nama_ttd = $kepalaDesa->nama_ttd;
-                $surat->ttd = $kepalaDesa->ttd;
-            }
-
-            $surat->pilihsurat = $request->get('pilihsurat');
-            $surat->permohonan = $request->get('permohonan');
-            $surat->no_hp = $request->get('no_hp');
-            $surat->status = 'Pending';
-            $surat->user_id = Auth::user()->id;
-            $surat->is_read = false;
-            $surat->save();
-
-            return redirect()->route('surat', ['tab' => 'riwayat'])->with('status', 'Pengajuan Surat Keterangan Domisili berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin). Anda dapat memantau status dan mengunduh PDF di tab Riwayat Surat.');
+        $user = Auth::user();
+        $targetPenduduk = Penduduk::where('nik', $request->get('nik'))->first();
+        if (! $targetPenduduk) {
+            return redirect()->back()
+                ->withErrors(['nik' => 'NIK pemohon tidak ditemukan dalam Data Penduduk Desa Mancagar.'])
+                ->withInput();
         }
+
+        if (! $user->isAdmin()) {
+            $myPenduduk = ! empty($user->nik) ? Penduduk::where('nik', $user->nik)->first() : null;
+            if (! $myPenduduk || $myPenduduk->no_kk !== $targetPenduduk->no_kk) {
+                return redirect()->back()
+                    ->withErrors(['nik' => 'Pengajuan surat hanya diperbolehkan untuk NIK diri sendiri atau anggota dalam 1 Kartu Keluarga (KK) yang sama.'])
+                    ->withInput();
+            }
+        }
+
+        $jenisDipilih = $request->get('pilihsurat');
+        $jenisSurat = Surat::jenisFromLabel($jenisDipilih) ?? Surat::JENIS_SKTM;
+        $kepalaDesa = KepalaDesa::orderBy('id')->first();
+
+        $surat = new Surat();
+        $surat->jenis_surat = $jenisSurat;
+        $surat->bidang_usaha = $jenisSurat === Surat::JENIS_SKU
+            ? trim((string) $request->get('bidang_usaha'))
+            : null;
+
+        $surat->nik = $targetPenduduk->nik;
+        $surat->no_kk = $targetPenduduk->no_kk;
+        $surat->nama = $targetPenduduk->nama_lengkap;
+        $surat->jenis_kelamin = $targetPenduduk->jenis_kelamin;
+        $surat->tempat_lahir = $targetPenduduk->tempat_lahir;
+        $surat->tanggal_lahir = ! empty($targetPenduduk->tanggal_lahir)
+            ? date('Y-m-d', strtotime($targetPenduduk->tanggal_lahir))
+            : null;
+        $surat->status_penduduk = $targetPenduduk->status;
+        $surat->pekerjaan = $targetPenduduk->pekerjaan;
+        $surat->dusun = $targetPenduduk->dusun;
+        $surat->rt = $targetPenduduk->rt;
+        $surat->rw = $targetPenduduk->rw;
+        $surat->id_kades = $kepalaDesa ? $kepalaDesa->id : 1;
+
+        if ($kepalaDesa) {
+            $surat->nama_ttd = $kepalaDesa->nama_ttd;
+            $surat->ttd = $kepalaDesa->ttd;
+        }
+
+        $surat->permohonan = $request->get('permohonan');
+        $surat->no_hp = $request->get('no_hp');
+        $surat->status = 'Pending';
+        $surat->user_id = $user->id;
+        $surat->is_read = false;
+        $surat->save();
+
+        return redirect()->route('surat', ['tab' => 'riwayat'])
+            ->with('status', "Pengajuan {$jenisDipilih} atas nama {$targetPenduduk->nama_lengkap} berhasil dikirim dengan status Pending (Menunggu Peninjauan Admin).");
     }
 
     public function update(Request $request, $id)
     {
-        $surat = Surat::findOrFail($id);
-        return $this->processSuratReview($request, $surat, Surat::class, 'suratindex', 'Surat Keterangan Tidak Mampu', '401');
+        $surat = Surat::sktm()->findOrFail($id);
+        return $this->processSuratReview($request, $surat, 'suratindex', 'Surat Keterangan Tidak Mampu', '401');
     }
 
     public function updateSKU(Request $request, $id)
     {
-        $surat = Surat_KeteranganUsaha::findOrFail($id);
-        return $this->processSuratReview($request, $surat, Surat_KeteranganUsaha::class, 'surat_keteranganusahaindex', 'Surat Keterangan Usaha', '510');
+        $surat = Surat::sku()->findOrFail($id);
+        return $this->processSuratReview($request, $surat, 'surat_keteranganusahaindex', 'Surat Keterangan Usaha', '510');
     }
 
     public function updateSKD(Request $request, $id)
     {
-        $surat = Surat_KeteranganDomisili::findOrFail($id);
-        return $this->processSuratReview($request, $surat, Surat_KeteranganDomisili::class, 'surat_keterangandomisiliindex', 'Surat Keterangan Domisili', '470');
+        $surat = Surat::skd()->findOrFail($id);
+        return $this->processSuratReview($request, $surat, 'surat_keterangandomisiliindex', 'Surat Keterangan Domisili', '470');
     }
 
-    private function processSuratReview(Request $request, $surat, string $modelClass, string $redirectRoute, string $label, string $kodeSurat)
+    private function processSuratReview(Request $request, Surat $surat, string $redirectRoute, string $label, string $kodeSurat)
     {
         $targetStatus = $request->input('status', 'Approve');
         if (! in_array($targetStatus, ['Pending', 'Approve', 'Cancel'], true)) {
@@ -533,7 +557,8 @@ class TampilanuserController extends Controller
             }
 
             if (empty($surat->no_surat)) {
-                $approvedCount = $modelClass::whereYear('created_at', Carbon::now()->year)
+                $approvedCount = Surat::jenis($surat->jenis_surat)
+                    ->whereYear('created_at', Carbon::now()->year)
                     ->where('status', 'Approve')
                     ->count();
                 $surat->no_surat = (string) ($approvedCount + 1);
@@ -557,17 +582,39 @@ class TampilanuserController extends Controller
             default => 'dikembalikan ke Pending (Menunggu Peninjauan)',
         };
 
-        $waUrl = $this->buildWhatsappNotificationUrl($surat, $label, $kodeSurat);
+        $waMessage = $this->buildWhatsappNotificationText($surat, $label, $kodeSurat);
+        $waUrl = $this->buildWhatsappNotificationUrl($surat, $label, $kodeSurat, $waMessage);
+
+        $successMessage = "{$label} atas nama {$surat->nama} berhasil {$statusLabel}.";
+        $waAutoSent = false;
+
+        if ($targetStatus === 'Approve' && ! empty($surat->no_hp)) {
+            $waResult = app(WhatsAppOtpService::class)->sendMessage(
+                (string) $surat->no_hp,
+                $waMessage,
+                "Approval {$label} #{$surat->id}"
+            );
+
+            if ($waResult['sent'] ?? false) {
+                $waAutoSent = true;
+                $successMessage .= " Notifikasi WhatsApp otomatis terkirim ke {$surat->no_hp}.";
+            } elseif (($waResult['mode'] ?? '') === 'unconfigured') {
+                $successMessage .= " Pengiriman WA otomatis menunggu FONNTE_TOKEN di .env (silakan klik tombol WA di samping untuk kirim manual ke {$surat->no_hp}).";
+            } else {
+                $successMessage .= " Pengiriman WA otomatis gagal, gunakan tombol WA di samping untuk mengirim manual ke {$surat->no_hp}.";
+            }
+        }
 
         return redirect()->route($redirectRoute)->with([
-            'success' => "{$label} atas nama {$surat->nama} berhasil {$statusLabel}.",
+            'success' => $successMessage,
             'wa_url' => $waUrl,
             'wa_nama' => $surat->nama,
             'wa_status' => $targetStatus,
+            'wa_auto_sent' => $waAutoSent,
         ]);
     }
 
-    private function buildWhatsappNotificationUrl($surat, string $label, string $kodeSurat): ?string
+    private function buildWhatsappNotificationUrl($surat, string $label, string $kodeSurat, ?string $message = null): ?string
     {
         $hpDigits = preg_replace('/\D/', '', (string) ($surat->no_hp ?? ''));
         if ($hpDigits === '') {
@@ -581,6 +628,13 @@ class TampilanuserController extends Controller
             $hpWa = $hpDigits;
         }
 
+        $text = $message ?? $this->buildWhatsappNotificationText($surat, $label, $kodeSurat);
+
+        return 'https://wa.me/' . $hpWa . '?text=' . rawurlencode($text);
+    }
+
+    private function buildWhatsappNotificationText($surat, string $label, string $kodeSurat): string
+    {
         $romanMonths = [
             1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV',
             5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII',
@@ -594,63 +648,108 @@ class TampilanuserController extends Controller
         $nomorLengkap = "{$kodeSurat}/{$noUrut}/{$blnRom}/" . $tglBuat->format('Y');
 
         $nama = trim((string) ($surat->nama ?: 'Warga Desa Mancagar'));
+        $nik = trim((string) ($surat->nik ?? ''));
+        $sapaanIdentitas = $nik !== '' ? "{$nama} ({$nik})" : $nama;
         $perihal = trim((string) ($surat->permohonan ?: '-'));
         $catatan = trim((string) ($surat->catatan_admin ?? ''));
+        $portalUrl = url('/');
 
         if ($surat->status === 'Approve') {
-            $lines = [
-                "Yth. Bapak/Ibu {$nama},",
-                '',
-                "Pengajuan *{$label}* Anda melalui portal SIDESA Desa Mancagar telah *DISETUJUI (APPROVE)*.",
-                '',
-                "Nomor Surat : {$nomorLengkap}",
-                "Perihal     : {$perihal}",
-            ];
+            $pantun = match ($kodeSurat) {
+                '510' => [
+                    '_Pagi hari menanam padi,_',
+                    '_Hasil panen dibawa pulang;_',
+                    '_Surat usaha kini telah jadi,_',
+                    '_Semoga rezeki makin berkembang._',
+                ],
+                '470' => [
+                    '_Jalan pagi ke Balai Desa,_',
+                    '_Langit Kuningan tampak cerah;_',
+                    '_Surat domisili sudah tersedia,_',
+                    '_Bisa diunduh langsung dari rumah._',
+                ],
+                default => [
+                    '_Pergi ke sawah di pagi cerah,_',
+                    '_Angin sepoi menyapa desa;_',
+                    '_Surat keterangan telah disahkan,_',
+                    '_Semoga urusan lancar sentosa._',
+                ],
+            };
+
+            $lines = array_merge(
+                [
+                    '*SIDESA DESA MANCAGAR*',
+                    "*{$label} telah disetujui*",
+                    '',
+                ],
+                $pantun,
+                [
+                    '',
+                    "Yth. Bapak/Ibu {$sapaanIdentitas},",
+                    '',
+                    "{$label} Nomor {$nomorLengkap} untuk keperluan \"{$perihal}\" telah DISETUJUI dan resmi terbit.",
+                ]
+            );
+
             if ($catatan !== '') {
-                $lines[] = "Catatan     : {$catatan}";
+                $lines[] = "Catatan Admin: {$catatan}";
             }
+
             $lines[] = '';
-            $lines[] = 'Surat resmi Anda (sudah dilengkapi tanda tangan Kepala Desa, stempel desa, dan QR verifikasi) kini dapat langsung diunduh dan dicetak mandiri melalui portal SIDESA pada menu Pelayanan Surat -> Riwayat & Unduh Surat.';
-            if (! empty($surat->verification_token)) {
-                $lines[] = 'Link Verifikasi Keaslian : ' . route('surat.verifikasi', ['token' => $surat->verification_token]);
-            }
+            $lines[] = 'Surat keterangan dapat DICETAK MANDIRI: masuk ke SIDESA > menu Pelayanan Surat > tab Riwayat & Unduh Surat Saya > tombol Unduh PDF Resmi. Disarankan mencetak dengan printer BERWARNA agar stempel resmi desa dan kode QR verifikasi terbaca jelas saat dipindai.';
+            $lines[] = 'Bila memerlukan bantuan pencetakan langsung, silakan datang ke Kantor Balai Desa Mancagar pada jam kerja (Senin-Jumat, 08.00-15.00 WIB).';
             $lines[] = '';
-            $lines[] = 'Terima kasih.';
+            $lines[] = 'Hormat kami,';
             $lines[] = 'Pemerintah Desa Mancagar';
+            $lines[] = 'Kecamatan Lebakwangi, Kabupaten Kuningan';
+            $lines[] = '';
+            $lines[] = 'Buka SIDESA: ' . $portalUrl;
+            $lines[] = '';
+            $lines[] = '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._';
         } elseif ($surat->status === 'Cancel') {
             $alasan = $catatan !== '' ? $catatan : 'Data atau keterangan pengajuan belum sesuai / perlu dilengkapi.';
             $lines = [
-                "Yth. Bapak/Ibu {$nama},",
+                '*SIDESA DESA MANCAGAR*',
+                "*Pengajuan {$label} perlu diperbaiki*",
                 '',
-                "Mohon maaf, pengajuan *{$label}* Anda melalui portal SIDESA Desa Mancagar saat ini *DITOLAK / DIBATALKAN (CANCEL)*.",
+                "Yth. Bapak/Ibu {$sapaanIdentitas},",
                 '',
-                "Perihal : {$perihal}",
-                "Alasan / Catatan : {$alasan}",
+                "Mohon maaf, pengajuan {$label} untuk keperluan \"{$perihal}\" saat ini BELUM DAPAT DISETUJUI.",
+                "Alasan / Catatan: {$alasan}",
                 '',
-                'Silakan perbaiki atau lengkapi data Anda lalu ajukan kembali melalui portal SIDESA, atau hubungi Kantor Balai Desa Mancagar pada jam kerja.',
+                'Silakan perbaiki atau lengkapi data lalu ajukan kembali melalui portal SIDESA, atau konfirmasi ke Kasi Pelayanan Balai Desa Mancagar pada jam kerja.',
                 '',
-                'Terima kasih.',
+                'Hormat kami,',
                 'Pemerintah Desa Mancagar',
+                'Kecamatan Lebakwangi, Kabupaten Kuningan',
+                '',
+                'Buka SIDESA: ' . $portalUrl,
+                '',
+                '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._',
             ];
         } else {
             $lines = [
-                "Yth. Bapak/Ibu {$nama},",
+                '*SIDESA DESA MANCAGAR*',
+                "*Status {$label}: Menunggu Peninjauan*",
                 '',
-                "Pengajuan *{$label}* Anda melalui portal SIDESA Desa Mancagar saat ini berstatus *PENDING (MENUNGGU PENINJAUAN)*.",
+                "Yth. Bapak/Ibu {$sapaanIdentitas},",
                 '',
-                "Perihal : {$perihal}",
+                "Pengajuan {$label} untuk keperluan \"{$perihal}\" saat ini berstatus MENUNGGU PENINJAUAN oleh perangkat desa.",
             ];
             if ($catatan !== '') {
-                $lines[] = "Catatan : {$catatan}";
+                $lines[] = "Catatan: {$catatan}";
             }
             $lines[] = '';
-            $lines[] = 'Kami akan menghubungi Anda kembali setelah proses verifikasi oleh perangkat desa selesai.';
+            $lines[] = 'Kami akan mengirimkan pemberitahuan kembali segera setelah proses verifikasi selesai.';
             $lines[] = '';
-            $lines[] = 'Terima kasih.';
+            $lines[] = 'Hormat kami,';
             $lines[] = 'Pemerintah Desa Mancagar';
+            $lines[] = 'Kecamatan Lebakwangi, Kabupaten Kuningan';
+            $lines[] = '';
+            $lines[] = '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._';
         }
 
-        return 'https://wa.me/' . $hpWa . '?text=' . rawurlencode(implode("\n", $lines));
+        return implode("\n", $lines);
     }
 
     // public function surat_keteranganusaha()

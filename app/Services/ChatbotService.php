@@ -213,8 +213,9 @@ class ChatbotService
         $text = $heading;
         foreach ($agenda as $index => $item) {
             $judul = $item->judul ?: ($item->acara ?: 'Agenda Desa');
+            $kategoriLabel = $item->kategori === Agenda::KATEGORI_KARANGTARUNA ? 'Karang Taruna' : 'Desa';
             $tanggal = $item->tanggal ? Carbon::parse($item->tanggal)->format('d M Y') : '-';
-            $text .= ($index + 1) . ". **{$judul}**\n";
+            $text .= ($index + 1) . ". **{$judul}** ({$kategoriLabel})\n";
             $text .= "   Tanggal: {$tanggal}";
             if ($item->jam) {
                 $text .= " | Pukul {$item->jam}";

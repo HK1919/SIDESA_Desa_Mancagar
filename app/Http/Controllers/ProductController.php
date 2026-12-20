@@ -6,8 +6,6 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Surat;
-use App\Models\Surat_KeteranganDomisili;
-use App\Models\Surat_KeteranganUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -200,18 +198,6 @@ class ProductController extends Controller
 
     private function notificationData(): array
     {
-        $suratKtm = Surat::where('is_read', false)->count();
-        $suratKu = Surat_KeteranganUsaha::where('is_read', false)->count();
-        $suratDomisili = Surat_KeteranganDomisili::where('is_read', false)->count();
-        $notificationsSktm = Surat::where('is_read', false)->get();
-        $notificationsKu = Surat_KeteranganUsaha::where('is_read', false)->get();
-        $notificationsDomisili = Surat_KeteranganDomisili::where('is_read', false)->get();
-
-        return [
-            'surat_ktm' => $suratKtm,
-            'surat_ku' => $suratKu,
-            'surat_domisili' => $suratDomisili,
-            'notifications' => $notificationsSktm->merge($notificationsKu)->merge($notificationsDomisili),
-        ];
+        return Surat::unreadNavbarData();
     }
 }

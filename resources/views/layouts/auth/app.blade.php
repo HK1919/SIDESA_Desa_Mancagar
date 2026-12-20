@@ -28,7 +28,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 28px 18px;
+            padding: 16px;
             font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--sidesa-ink);
             margin: 0;
@@ -36,21 +36,21 @@
 
         .sidesa-auth-shell {
             width: 100%;
-            max-width: 1020px;
-            min-height: 610px;
+            max-width: 960px;
+            min-height: 520px;
             background: #ffffff;
             border: 1px solid #dbe3ee;
-            border-radius: 20px;
+            border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 22px 52px -12px rgba(15, 29, 53, 0.14), 0 4px 14px rgba(15, 29, 53, 0.05);
+            box-shadow: 0 20px 46px -12px rgba(15, 29, 53, 0.14), 0 4px 14px rgba(15, 29, 53, 0.05);
             display: grid;
-            grid-template-columns: 1.05fr 1fr;
+            grid-template-columns: 1fr 1.04fr;
         }
 
         .sidesa-auth-visual {
             position: relative;
             background: url('{{ asset('constra/images/slider-main/desa.jpg') }}') center/cover no-repeat;
-            padding: 42px 40px;
+            padding: 32px 34px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -176,19 +176,19 @@
         }
 
         .sidesa-auth-card {
-            padding: 40px 44px;
+            padding: 28px 34px;
             background: #ffffff;
         }
 
         .sidesa-auth-back {
-            margin-bottom: 18px;
+            margin-bottom: 10px;
         }
 
         .sidesa-auth-back a {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             color: var(--sidesa-muted);
             text-decoration: none;
@@ -200,35 +200,35 @@
         }
 
         .sidesa-auth-card .card-title {
-            font-size: 23px;
+            font-size: 21px;
             font-weight: 800;
             color: var(--sidesa-navy);
             letter-spacing: -0.02em;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .sidesa-auth-subtitle {
-            font-size: 13.5px;
+            font-size: 13px;
             color: var(--sidesa-muted);
-            margin-bottom: 24px;
-            line-height: 1.55;
+            margin-bottom: 16px;
+            line-height: 1.45;
         }
 
         .sidesa-auth-card .form-label {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             color: #334155;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .sidesa-auth-card .form-control,
         .sidesa-auth-card .form-select {
-            height: 46px;
-            padding: 8px 14px;
-            line-height: 1.4;
+            height: 42px;
+            padding: 7px 13px;
+            line-height: 1.35;
             border-radius: 10px;
             border: 1px solid #cbd5e1;
-            font-size: 14.5px;
+            font-size: 14px;
             color: var(--sidesa-ink);
             background-color: #f8fafc;
             transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
@@ -272,10 +272,10 @@
 
         .sidesa-pw-toggle {
             position: absolute;
-            top: 3px;
+            top: 2px;
             right: 4px;
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             border: none;
             background: transparent;
             color: var(--sidesa-muted);
@@ -296,9 +296,9 @@
             background-color: var(--sidesa-navy);
             border-color: var(--sidesa-navy);
             color: #ffffff;
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 700;
-            height: 46px;
+            height: 42px;
             border-radius: 10px;
             display: inline-flex;
             align-items: center;
@@ -380,6 +380,7 @@
             }
         }
     </style>
+    @stack('styles')
 </head>
 
 <body class="sidesa-auth-page">
@@ -394,9 +395,9 @@
             </a>
 
             <div class="sidesa-auth-visual-copy">
-                <span class="sidesa-auth-eyebrow">@yield('visual_eyebrow', 'Sistem Informasi Desa')</span>
-                <h1 class="sidesa-auth-visual-title">@yield('visual_title', 'Layanan Digital Desa dalam Satu Portal')</h1>
-                <p class="sidesa-auth-visual-sub">@yield('visual_subtitle', 'Masuk untuk mengajukan layanan surat daring, mengelola data kependudukan, berita desa, agenda kegiatan, dan katalog UMKM Desa Mancagar.')</p>
+                <span id="authVisualEyebrow" class="sidesa-auth-eyebrow">@yield('visual_eyebrow', 'Sistem Informasi Desa')</span>
+                <h1 id="authVisualTitle" class="sidesa-auth-visual-title">@yield('visual_title', 'Layanan Digital Desa dalam Satu Portal')</h1>
+                <p id="authVisualSub" class="sidesa-auth-visual-sub">@yield('visual_subtitle', 'Masuk untuk mengajukan layanan surat daring, mengelola data kependudukan, berita desa, agenda kegiatan, dan katalog UMKM Desa Mancagar.')</p>
             </div>
 
             <div class="sidesa-auth-visual-foot">
@@ -438,6 +439,7 @@
             });
         });
     </script>
+    @stack('script')
 </body>
 
 </html>
