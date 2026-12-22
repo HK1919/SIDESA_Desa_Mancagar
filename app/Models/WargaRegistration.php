@@ -26,7 +26,6 @@ class WargaRegistration extends Model
         'rt',
         'rw',
         'no_hp',
-        'foto_ktp',
         'status',
         'catatan_admin',
         'reviewed_by',

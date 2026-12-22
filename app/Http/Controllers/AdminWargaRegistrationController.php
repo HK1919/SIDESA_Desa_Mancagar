@@ -118,9 +118,6 @@ class AdminWargaRegistrationController extends Controller
     public function destroy($id)
     {
         $reg = WargaRegistration::findOrFail($id);
-        if ($reg->foto_ktp && Storage::disk('public')->exists($reg->foto_ktp)) {
-            Storage::disk('public')->delete($reg->foto_ktp);
-        }
         $reg->delete();
 
         return redirect()->route('admin.warga-registrations.index')->with('success', 'Riwayat pengajuan warga berhasil dihapus.');

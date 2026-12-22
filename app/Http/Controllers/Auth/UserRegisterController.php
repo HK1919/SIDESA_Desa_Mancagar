@@ -76,7 +76,6 @@ class UserRegisterController extends Controller
             'rt' => str_pad(preg_replace('/\D/', '', $validated['rt']) ?: '01', 2, '0', STR_PAD_LEFT),
             'rw' => str_pad(preg_replace('/\D/', '', $validated['rw']) ?: '01', 2, '0', STR_PAD_LEFT),
             'no_hp' => $validated['no_hp'],
-            'foto_ktp' => null,
             'status' => 'pending',
         ]);
 

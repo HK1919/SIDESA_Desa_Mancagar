@@ -9,46 +9,61 @@
         background: #f8fafc;
     }
 
-    .el-hero-banner {
-        background: linear-gradient(135deg, #1b365d 0%, #122744 100%);
-        color: #ffffff;
-        border-radius: 16px;
-        padding: 32px 34px;
-        margin-bottom: 28px;
-        position: relative;
-        overflow: hidden;
+    .el-page-intro {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
-        gap: 20px;
-        box-shadow: 0 10px 26px rgba(27, 54, 93, 0.16);
+        gap: 18px;
+        padding-bottom: 22px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #e2e8f0;
     }
 
-    .el-hero-banner::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: #b45309;
-    }
-
-    .el-hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(217, 119, 6, 0.22);
-        color: #fbbf24;
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        font-size: 11.5px;
+    .el-page-kicker {
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 1px;
-        padding: 5px 14px;
-        border-radius: 999px;
-        margin-bottom: 12px;
+        letter-spacing: 1.2px;
+        color: #b45309;
+        margin-bottom: 6px;
+    }
+
+    .el-page-heading {
+        color: #1b365d;
+        font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        margin: 0 0 6px;
+        text-transform: none;
+    }
+
+    .el-page-sub {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.65;
+        margin: 0;
+        max-width: 680px;
+    }
+
+    .el-page-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #334155;
+        white-space: nowrap;
+    }
+
+    .el-page-stat strong {
+        color: #1b365d;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
     }
 
     .el-filter-bar {
@@ -144,17 +159,18 @@
     .el-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
+        border-top: 3px solid #1b365d;
+        border-radius: 14px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .el-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.11);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
 
     .el-card-cover {
@@ -172,33 +188,32 @@
         flex: 1;
     }
 
-    .el-card-icon {
-        width: 54px;
-        height: 54px;
-        border-radius: 14px;
-        background: #eff6ff;
-        color: #1b365d;
+    .el-card-topmeta {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        margin-bottom: 16px;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #f1f5f9;
     }
 
-    .el-card--green .el-card-icon { background: #dcfce7; color: #15803d; }
-    .el-card--amber .el-card-icon { background: #fef3c7; color: #b45309; }
-    .el-card--teal .el-card-icon { background: #ccfbf1; color: #0f766e; }
-
-    .el-card-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 11px;
-        font-weight: 700;
+    .el-card-num {
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: #b45309;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        letter-spacing: 0.7px;
-        color: #475569;
-        margin-bottom: 8px;
+    }
+
+    .el-card-cat {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1b365d;
+        background: #f1f5f9;
+        padding: 4px 10px;
+        border-radius: 6px;
     }
 
     .el-card-title {
@@ -207,6 +222,7 @@
         color: #1b365d;
         line-height: 1.35;
         margin: 0 0 10px;
+        text-transform: none;
     }
 
     .el-card-desc {
@@ -277,6 +293,28 @@
         gap: 16px;
     }
 
+    .el-bottom-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 9px 18px;
+        border-radius: 10px;
+        background: #1b365d;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.16s ease;
+    }
+
+    .el-bottom-btn:hover {
+        background: #b45309;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
     @media (max-width: 991px) {
         .el-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -287,8 +325,9 @@
         .el-section {
             padding: 32px 0 56px;
         }
-        .el-hero-banner {
-            padding: 24px 20px;
+        .el-page-intro {
+            padding-bottom: 16px;
+            margin-bottom: 18px;
         }
         .el-grid {
             grid-template-columns: 1fr;
@@ -323,23 +362,17 @@
 
 <section class="el-section">
     <div class="container">
-        <div class="el-hero-banner">
-            <div style="max-width: 720px;">
-                <div class="el-hero-badge">
-                    <i class="fa fa-graduation-cap" aria-hidden="true"></i> Pembelajaran Gratis &amp; Kuis Interaktif
-                </div>
-                <h2 style="color: #ffffff; font-size: 24px; font-weight: 800; margin: 0 0 8px;">
-                    Modul Edukasi Pemberdayaan Masyarakat Desa Mancagar
-                </h2>
-                <p style="color: #cbd5e1; font-size: 14.5px; line-height: 1.65; margin: 0;">
-                    Pelajari berbagai materi praktis seputar kesehatan keluarga, pengolahan limbah bernilai ekonomi, keuangan UMKM, hingga keterampilan desa. Setiap materi dilengkapi kuis interaktif 10 soal yang terbuka untuk umum.
+        <div class="el-page-intro">
+            <div>
+                <div class="el-page-kicker">Edukasi &amp; Pemberdayaan Masyarakat</div>
+                <h2 class="el-page-heading">Modul Pembelajaran Desa Mancagar</h2>
+                <p class="el-page-sub">
+                    Materi praktis seputar kesehatan keluarga, pengolahan limbah bernilai ekonomi, keuangan UMKM, dan keterampilan desa. Setiap modul dilengkapi kuis interaktif terbuka untuk umum.
                 </p>
             </div>
-            <div style="text-align: center; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 16px 24px; min-width: 150px;">
-                <div style="font-size: 28px; font-weight: 800; color: #fbbf24; line-height: 1.1; font-variant-numeric: tabular-nums;">
-                    {{ $modules->count() }} Modul
-                </div>
-                <div style="font-size: 12px; color: #e2e8f0; margin-top: 4px;">Akses Terbuka 24 Jam</div>
+            <div class="el-page-stat">
+                <i class="fa fa-book" style="color: #b45309;" aria-hidden="true"></i>
+                <span><strong>{{ $modules->count() }}</strong> Modul Tersedia</span>
             </div>
         </div>
 
@@ -370,30 +403,16 @@
             <div class="el-grid">
                 @foreach($modules as $idx => $mod)
                     @php
-                        $accentMap = [
-                            'Kesehatan' => ['', 'fa-heartbeat'],
-                            'Lingkungan' => ['el-card--green', 'fa-recycle'],
-                            'Ekonomi & Keuangan' => ['el-card--amber', 'fa-calculator'],
-                            'Pertanian' => ['el-card--green', 'fa-leaf'],
-                            'Literasi Digital' => ['el-card--teal', 'fa-laptop'],
-                            'Umum' => ['', 'fa-book'],
-                        ];
-                        [$accentClass, $iconClass] = $accentMap[$mod->kategori] ?? ['', 'fa-book'];
                         $nomor = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT);
                     @endphp
-                    <article class="el-card {{ $accentClass }}">
+                    <article class="el-card">
                         @if($mod->gambar)
                             <img src="{{ asset('storage/' . $mod->gambar) }}" alt="{{ $mod->judul }}" class="el-card-cover" loading="lazy">
                         @endif
                         <div class="el-card-body">
-                            @if(!$mod->gambar)
-                                <div class="el-card-icon"><i class="fa {{ $iconClass }}" aria-hidden="true"></i></div>
-                            @endif
-
-                            <div class="el-card-tag">
-                                <span>Modul {{ $nomor }}</span>
-                                <span>&bull;</span>
-                                <span>{{ $mod->kategori }}</span>
+                            <div class="el-card-topmeta">
+                                <span class="el-card-num">Modul {{ $nomor }}</span>
+                                <span class="el-card-cat">{{ $mod->kategori }}</span>
                             </div>
 
                             <h3 class="el-card-title">{{ $mod->judul }}</h3>
@@ -434,7 +453,7 @@
                     Lilin aromaterapi, sabun alami, pupuk kasgot BSF, dan produk lokal hasil pelatihan kini tersedia di Katalog Produk SIDESA.
                 </p>
             </div>
-            <a href="{{ route('produk.index') }}" class="agenda-detail-btn" style="padding: 10px 18px;">
+            <a href="{{ route('produk.index') }}" class="el-bottom-btn">
                 <i class="fa fa-shopping-bag" aria-hidden="true"></i> Kunjungi Katalog Produk
             </a>
         </div>

@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var stLabels   = @json(array_keys($statusMap));
     var stVals     = @json(array_values($statusMap));
 
-    var palette = ['#1b365d', '#d97706', '#0369a1', '#15803d', '#7c3aed', '#be123c', '#0f766e', '#64748b', '#b45309'];
+    var palette = ['#1b365d', '#d97706', '#0369a1', '#15803d', '#334155', '#be123c', '#0f766e', '#64748b', '#b45309'];
 
     function pctTooltip(tooltipItem, data) {
         var ds = data.datasets[tooltipItem.datasetIndex];

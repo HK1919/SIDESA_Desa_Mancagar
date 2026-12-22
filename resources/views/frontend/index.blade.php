@@ -96,7 +96,15 @@
         <div class="row g-4 align-items-stretch">
             <div class="col-lg-7 col-12 d-flex">
                 <article class="sidesa-welcome-card sidesa-welcome-card--centered">
-                    <span class="sidesa-kicker">Sambutan Kepala Desa</span>
+                    @php
+                        $jabatanKades = !empty($kepalaDesa) && !empty($kepalaDesa->jabatan)
+                            ? trim($kepalaDesa->jabatan)
+                            : 'Kepala Desa';
+                        $roleLabelKades = stripos($jabatanKades, 'Mancagar') !== false
+                            ? $jabatanKades
+                            : $jabatanKades . ' Mancagar';
+                    @endphp
+                    <span class="sidesa-kicker">Sambutan {{ $jabatanKades }}</span>
 
                     <div class="sidesa-welcome-portrait">
                         @if (!empty($kepalaDesa) && $kepalaDesa->foto)
@@ -107,16 +115,16 @@
                             <div class="sidesa-welcome-avatar" aria-hidden="true">{{ $kepalaDesa->initials }}</div>
                         @else
                             <img src="{{ asset('site-assets/contohkepaladesa.png') }}"
-                                 alt="Kepala Desa Mancagar"
+                                 alt="{{ $roleLabelKades }}"
                                  class="sidesa-welcome-photo">
                         @endif
                     </div>
 
                     <h2 class="sidesa-welcome-name">{{ !empty($kepalaDesa) ? $kepalaDesa->nama : 'Kepala Desa Mancagar' }}</h2>
-                    <div class="sidesa-welcome-role">Kepala Desa Mancagar</div>
+                    <div class="sidesa-welcome-role">{{ $roleLabelKades }}</div>
 
                     <p class="sidesa-welcome-text">
-                        Assalamu'alaikum warahmatullahi wabarakatuh. Selamat datang di portal resmi Pemerintah Desa Mancagar, Kecamatan Lebakwangi, Kabupaten Kuningan. Melalui Sistem Informasi Desa (SIDESA) ini, kami menghadirkan ruang informasi yang terbuka bagi masyarakat umum maupun warga desa untuk mengenal profil, potensi pertanian, produk UMKM, agenda kegiatan, serta layanan publik Desa Mancagar secara lebih mudah dan transparan.
+                        Selamat datang di portal resmi Pemerintah Desa Mancagar, Kecamatan Lebakwangi, Kabupaten Kuningan. Sistem Informasi Desa (SIDESA) ini kami hadirkan sebagai sarana keterbukaan informasi mengenai profil desa, data kependudukan, potensi UMKM, agenda kegiatan, serta layanan administrasi surat. Semoga portal ini dapat mendukung pelayanan publik yang lebih tertib, transparan, dan mudah diakses oleh seluruh masyarakat.
                     </p>
                 </article>
             </div>

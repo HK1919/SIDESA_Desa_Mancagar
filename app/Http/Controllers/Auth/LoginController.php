@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
@@ -134,36 +135,45 @@ class LoginController extends Controller
         $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
-            'level' => 'required|in:admin,karangtaruna',
         ], [
             'email.required' => 'Alamat email pengelola wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'level.required' => 'Silakan pilih peran pengelola.',
-            'level.in' => 'Tab ini khusus untuk Admin Desa atau Karang Taruna. Warga silakan masuk melalui tab Warga Desa (NIK).',
         ]);
 
-        if (method_exists($this, 'hasTooManyLoginAttempts') && $this->hasTooManyLoginAttempts($request)) {
-            $this->fireLockoutEvent($request);
-            return $this->sendLockoutResponse($request);
+        $email = strtolower(trim((string) $request->input('email')));
+        $throttleKey = 'staff-login:' . $email . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $minutes = (int) ceil($seconds / 60);
+
+            throw ValidationException::withMessages([
+                'email' => ["Terlalu banyak percobaan masuk gagal. Silakan coba lagi dalam {$minutes} menit."],
+            ]);
         }
 
-        $credentials = [
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-            'level' => $request->input('level'),
-        ];
+        $user = User::where('email', $email)->first();
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (
+            $user
+            && in_array($user->level, ['admin', 'karangtaruna'], true)
+            && Hash::check((string) $request->input('password'), $user->password)
+        ) {
+            RateLimiter::clear($throttleKey);
+            // Demi keamanan komputer bersama, sesi pengelola tidak memakai Remember Me
+            Auth::login($user, false);
             $request->session()->regenerate();
-            $this->clearLoginAttempts($request);
+            $request->session()->put('staff_last_activity', now()->timestamp);
+
             return redirect()->intended(route('dashboard'));
         }
 
-        $this->incrementLoginAttempts($request);
+        // Penguncian 5 menit setelah 5 kali percobaan gagal
+        RateLimiter::hit($throttleKey, 300);
 
         throw ValidationException::withMessages([
-            'email' => ['Email, kata sandi, atau peran pengelola tidak sesuai.'],
+            'email' => ['Email atau kata sandi pengelola tidak sesuai.'],
         ]);
     }
 
@@ -178,10 +188,12 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        $this->guard()->logout();
-        $request->session()->flush();
-        $request->session()->regenerate();
+        $wasStaff = Auth::check() && in_array(Auth::user()->level, ['admin', 'karangtaruna'], true);
 
-        return redirect('/login');
+        $this->guard()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect($wasStaff ? '/login?tab=staff' : '/login');
     }
 }

@@ -253,11 +253,34 @@
             text-decoration: none;
         }
 
+        .product-price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
         .product-price {
             color: #b45309;
             font-size: 19px;
             font-weight: 800;
-            margin-bottom: 10px;
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .product-stock-meta {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .product-stock-meta.is-available {
+            color: #15803d;
+        }
+
+        .product-stock-meta.is-empty {
+            color: #b91c1c;
         }
 
         .product-desc {
@@ -455,16 +478,11 @@
                                 @else
                                     <img src="{{ asset('site-assets/logoman.png') }}" class="product-image" alt="{{ $product->nama }}">
                                 @endif
-                                <div class="product-badges">
-                                    @if ($product->is_featured)
+                                @if ($product->is_featured)
+                                    <div class="product-badges">
                                         <span class="product-badge badge-featured">Unggulan</span>
-                                    @endif
-                                    @if ($product->stok > 0)
-                                        <span class="product-badge badge-stock-ok">Stok {{ $product->stok }}</span>
-                                    @else
-                                        <span class="product-badge badge-stock-empty">Habis</span>
-                                    @endif
-                                </div>
+                                    </div>
+                                @endif
                             </a>
 
                             <div class="product-card-body">
@@ -478,8 +496,15 @@
                                     {{ $product->nama }}
                                 </a>
 
-                                <div class="product-price">
-                                    {{ $product->harga ? 'Rp ' . number_format($product->harga, 0, ',', '.') : 'Hubungi admin' }}
+                                <div class="product-price-row">
+                                    <div class="product-price">
+                                        {{ $product->harga ? 'Rp ' . number_format($product->harga, 0, ',', '.') : 'Hubungi admin' }}
+                                    </div>
+                                    @if ($product->stok > 0)
+                                        <span class="product-stock-meta is-available">Stok {{ $product->stok }}</span>
+                                    @else
+                                        <span class="product-stock-meta is-empty">Habis</span>
+                                    @endif
                                 </div>
 
                                 <p class="product-desc">

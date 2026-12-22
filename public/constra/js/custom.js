@@ -264,36 +264,62 @@ jQuery(function ($) {
 
 
 	// -----------------------------
-	//  Count Up
+	//  Count Up (mulai dari 0, langsung berjalan cepat saat terlihat di layar)
 	// -----------------------------
-	function counter() {
-		var oTop;
-		if ($('.counterUp').length !== 0) {
-			oTop = $('.counterUp').offset().top - window.innerHeight;
+	var counterStarted = false;
+	function runCounter() {
+		if (counterStarted) {
+			return;
 		}
-		if ($(window).scrollTop() > oTop) {
-			$('.counterUp').each(function () {
-				var $this = $(this),
-					countTo = $this.attr('data-count');
-				$({
-					countNum: $this.text()
-				}).animate({
-					countNum: countTo
-				}, {
-					duration: 1000,
-					easing: 'swing',
-					step: function () {
-						$this.text(Math.floor(this.countNum));
-					},
-					complete: function () {
-						$this.text(this.countNum);
-					}
-				});
-			});
+		var $counters = $('.counterUp');
+		if ($counters.length === 0) {
+			return;
 		}
+		var rect = $counters[0].getBoundingClientRect();
+		if (rect.top > window.innerHeight + 60) {
+			return;
+		}
+
+		counterStarted = true;
+		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var duration = 450;
+
+		$counters.each(function () {
+			var el = this;
+			var target = parseInt(el.getAttribute('data-count'), 10);
+			if (isNaN(target)) {
+				return;
+			}
+			if (reduceMotion || target === 0) {
+				el.textContent = target.toLocaleString('id-ID');
+				return;
+			}
+
+			var startTime = null;
+			function step(timestamp) {
+				if (!startTime) {
+					startTime = timestamp;
+				}
+				var progress = Math.min((timestamp - startTime) / duration, 1);
+				var eased = 1 - Math.pow(1 - progress, 3);
+				var current = Math.round(eased * target);
+				el.textContent = current.toLocaleString('id-ID');
+				if (progress < 1) {
+					window.requestAnimationFrame(step);
+				} else {
+					el.textContent = target.toLocaleString('id-ID');
+				}
+			}
+			window.requestAnimationFrame(step);
+		});
 	}
-	$(window).on('scroll', function () {
-		counter();
+
+	runCounter();
+	$(window).on('scroll.sidesaCounter resize.sidesaCounter', function () {
+		runCounter();
+		if (counterStarted) {
+			$(window).off('scroll.sidesaCounter resize.sidesaCounter');
+		}
 	});
 
 

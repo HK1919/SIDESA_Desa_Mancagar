@@ -12,51 +12,40 @@
     .el-article-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
+        border-top: 3px solid #1b365d;
+        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
         margin-bottom: 28px;
     }
 
     .el-article-header {
-        background: linear-gradient(135deg, #1b365d 0%, #122744 100%);
-        color: #ffffff;
-        padding: 28px 30px;
-        position: relative;
-    }
-
-    .el-article-header::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: #b45309;
+        background: #ffffff;
+        color: #1b365d;
+        padding: 28px 30px 24px;
+        border-bottom: 1px solid #e2e8f0;
     }
 
     .el-cat-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(217, 119, 6, 0.22);
-        color: #fbbf24;
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        font-size: 11.5px;
+        color: #b45309;
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.9px;
-        padding: 4px 12px;
-        border-radius: 999px;
-        margin-bottom: 12px;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
     }
 
     .el-article-title {
-        color: #ffffff;
-        font-size: 26px;
+        color: #1b365d;
+        font-size: clamp(1.35rem, 2.3vw, 1.7rem);
         font-weight: 800;
+        letter-spacing: -0.015em;
         line-height: 1.3;
         margin: 0 0 12px;
+        text-transform: none;
     }
 
     .el-meta-strip {
@@ -65,11 +54,11 @@
         align-items: center;
         gap: 14px;
         font-size: 13px;
-        color: #cbd5e1;
+        color: #475569;
     }
 
     .el-meta-strip i {
-        color: #fbbf24;
+        color: #b45309;
         margin-right: 4px;
     }
 
@@ -114,9 +103,9 @@
 
     .el-article-body blockquote {
         background: #f8fafc;
-        border-left: 4px solid #b45309;
+        border: 1px solid #e2e8f0;
         padding: 14px 18px;
-        border-radius: 0 10px 10px 0;
+        border-radius: 10px;
         color: #334155;
         margin: 18px 0;
     }

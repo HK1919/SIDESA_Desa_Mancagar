@@ -521,20 +521,41 @@ textarea:focus-visible,
     color: var(--sidesa-muted);
 }
 
-/* Subpage Banner Contrast & Responsive Title Fix */
+/* Modern Typographic Subpage Header (replaces legacy Constra stock pine banner across all subpages) */
 #banner-area.banner-area {
     position: relative !important;
     display: flex !important;
     align-items: center !important;
-    min-height: 220px !important;
-    padding: 44px 0 !important;
+    min-height: 154px !important;
+    padding: 34px 0 !important;
+    background-image: none !important;
+    background-color: #132744 !important;
+    border-bottom: 3px solid var(--sidesa-amber);
+    overflow: hidden;
 }
 
 #banner-area.banner-area::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(19, 39, 68, 0.72) 0%, rgba(19, 39, 68, 0.84) 100%);
+    background-image:
+        linear-gradient(135deg, rgba(27, 54, 93, 0.92) 0%, rgba(19, 39, 68, 0.98) 65%, rgba(15, 29, 53, 1) 100%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 44px);
+    background-blend-mode: normal;
+    z-index: 0;
+}
+
+#banner-area.banner-area::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+    pointer-events: none;
     z-index: 0;
 }
 
@@ -550,8 +571,13 @@ textarea:focus-visible,
 }
 
 #banner-area .banner-title {
-    font-size: clamp(1.55rem, 3.6vw, 2.5rem) !important;
+    font-size: clamp(1.55rem, 3.1vw, 2.2rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
     line-height: 1.2 !important;
+    text-transform: none !important;
+    color: #ffffff !important;
+    margin: 0 !important;
     word-break: break-word;
 }
 
@@ -729,17 +755,17 @@ textarea:focus-visible,
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    padding: 7px 18px !important;
-    margin: 12px auto 0 !important;
-    border-radius: 999px;
-    background: rgba(16, 35, 63, 0.48) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 0 !important;
+    margin: 10px auto 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
     list-style: none;
     font-size: 13px !important;
     font-weight: 600 !important;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     text-transform: none !important;
 }
 
@@ -1071,11 +1097,17 @@ body {
 }
 
 .sidesa-welcome-text {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
     font-size: 14.5px;
     line-height: 1.8;
     color: #334155;
-    max-width: 520px;
-    margin: 0 auto;
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
 }
 
 /* Agenda Panel with Underline Tabs (Color distinction only on Date Box) */
@@ -1305,10 +1337,23 @@ body {
         padding: 22px 20px;
     }
 
-    .sidesa-welcome-photo,
+    .sidesa-welcome-photo {
+        width: 120px;
+        height: 160px;
+    }
+
     .sidesa-welcome-avatar {
-        width: 135px;
-        height: 180px;
+        width: 112px;
+        height: 150px;
+        border-radius: 12px;
+        font-size: 34px;
+        letter-spacing: 1.5px;
+    }
+}
+
+@media (max-width: 575px) {
+    .sidesa-welcome-text {
+        text-align: left;
     }
 }
 
@@ -2041,28 +2086,29 @@ body {
         margin-bottom: 0;
     }
 
-    /* Compact Subpage Banners & Breadcrumb on Phones */
+    /* Compact Subpage Header & Breadcrumb on Phones */
     #banner-area,
     .banner-area {
-        min-height: 152px !important;
+        min-height: 118px !important;
+        padding: 24px 0 !important;
     }
 
     #banner-area .banner-text,
     .banner-area .banner-text {
-        padding: 24px 16px !important;
+        padding: 0 16px !important;
     }
 
     #banner-area .banner-title,
     .banner-area .banner-title {
-        font-size: clamp(1.4rem, 6vw, 1.85rem) !important;
+        font-size: clamp(1.35rem, 5.6vw, 1.75rem) !important;
         line-height: 1.22 !important;
     }
 
     #banner-area .breadcrumb,
     .banner-area .breadcrumb {
-        padding: 6px 14px !important;
+        padding: 0 !important;
         font-size: 12px !important;
-        margin-top: 10px !important;
+        margin-top: 8px !important;
     }
 
     /* Mobile Section Spacing & Heading Scale */

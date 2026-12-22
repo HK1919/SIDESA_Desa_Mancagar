@@ -300,7 +300,7 @@
                         <h5 class="modal-title font-weight-bold mb-0">
                             <i class="fas fa-clipboard-check mr-2" style="color: #fbbf24;"></i>Peninjauan &amp; Verifikasi Surat
                         </h5>
-                        <small style="color: rgba(241,245,249,0.85);">{{ $pageTitle }} &mdash; {{ $row->nama }}</small>
+                        <small style="color: rgba(241,245,249,0.85);">{{ $pageTitle }} | {{ $row->nama }}</small>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
@@ -389,15 +389,15 @@
                         <div class="review-check-box">
                             <label class="review-check-item">
                                 <input type="checkbox" name="cek_data_diri" value="1" class="review-chk" {{ $isAlreadyApproved ? 'checked' : '' }}>
-                                <span><strong>Data Diri Pemohon Benar</strong> &mdash; NIK, Nama, TTL, pekerjaan, dan alamat sudah sesuai dengan data kependudukan desa.</span>
+                                <span><strong>Data Diri Pemohon Benar:</strong> NIK, Nama, TTL, pekerjaan, dan alamat sudah sesuai dengan data kependudukan desa.</span>
                             </label>
                             <label class="review-check-item">
                                 <input type="checkbox" name="cek_perihal" value="1" class="review-chk" {{ $isAlreadyApproved ? 'checked' : '' }}>
-                                <span><strong>Perihal Surat Sesuai</strong> &mdash; Jenis surat dan maksud permohonan pemohon sudah tepat.</span>
+                                <span><strong>Perihal Surat Sesuai:</strong> Jenis surat dan maksud permohonan pemohon sudah tepat.</span>
                             </label>
                             <label class="review-check-item">
                                 <input type="checkbox" name="cek_keterangan" value="1" class="review-chk" {{ $isAlreadyApproved ? 'checked' : '' }}>
-                                <span><strong>Keterangan Surat Lengkap &amp; Valid</strong> &mdash; Seluruh keterangan isi surat telah diperiksa dan layak untuk diterbitkan.</span>
+                                <span><strong>Keterangan Surat Lengkap &amp; Valid:</strong> Seluruh keterangan isi surat telah diperiksa dan layak untuk diterbitkan.</span>
                             </label>
                         </div>
 

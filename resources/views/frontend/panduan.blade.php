@@ -7,28 +7,30 @@
 @push('styles')
 <style>
     .panduan-section {
-        padding: 55px 0 75px;
+        padding: 52px 0 74px;
         background: #f8fafc;
     }
 
     .panduan-header {
-        margin-bottom: 32px;
+        margin-bottom: 28px;
     }
 
     .panduan-kicker {
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 2px;
+        letter-spacing: 1.2px;
         color: #b45309;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }
 
     .panduan-title {
-        font-size: 28px;
+        font-size: clamp(1.4rem, 2.3vw, 1.8rem);
         font-weight: 800;
         color: #1b365d;
-        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+        text-transform: none;
     }
 
     .panduan-sub {
@@ -43,7 +45,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
-        margin-bottom: 36px;
+        margin-bottom: 34px;
     }
 
     .panduan-shortcut-btn {
@@ -53,13 +55,12 @@
         background: #ffffff;
         color: #1b365d;
         border: 1px solid #cbd5e1;
-        border-radius: 999px;
-        padding: 9px 18px;
+        border-radius: 10px;
+        padding: 9px 16px;
         font-size: 13px;
         font-weight: 700;
         text-decoration: none;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        transition: all 0.18s ease;
+        transition: all 0.16s ease;
     }
 
     .panduan-shortcut-btn:hover {
@@ -80,55 +81,53 @@
     .panduan-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
-        margin-bottom: 42px;
+        gap: 22px;
+        margin-bottom: 38px;
     }
 
     .panduan-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
+        border-top: 3px solid #cbd5e1;
+        border-radius: 14px;
         padding: 26px 26px 24px;
         box-shadow: 0 2px 10px rgba(15, 29, 53, 0.04);
         display: flex;
         flex-direction: column;
     }
 
+    .panduan-card--primary {
+        border-top-color: #1b365d;
+    }
+
     .panduan-card-head {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 18px;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #f1f5f9;
     }
 
-    .panduan-card-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #eff6ff;
-        color: #1b365d;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        flex-shrink: 0;
+    .panduan-card-index {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #b45309;
+        margin-bottom: 5px;
     }
-
-    .panduan-card--amber .panduan-card-icon { background: #fef3c7; color: #b45309; }
-    .panduan-card--green .panduan-card-icon { background: #dcfce7; color: #15803d; }
-    .panduan-card--blue  .panduan-card-icon { background: #e0f2fe; color: #0369a1; }
 
     .panduan-card-head h3 {
-        font-size: 17px;
+        font-size: 17.5px;
         font-weight: 800;
         color: #1b365d;
-        margin: 0 0 2px;
+        margin: 0 0 3px;
+        line-height: 1.3;
     }
 
-    .panduan-card-head span {
-        font-size: 12px;
+    .panduan-card-head span.panduan-card-note {
+        font-size: 12.5px;
         color: #475569;
-        font-weight: 600;
+        font-weight: 500;
     }
 
     .panduan-steps {
@@ -140,53 +139,45 @@
 
     .panduan-steps li {
         display: flex;
-        align-items: flex-start;
+        align-items: baseline;
         gap: 12px;
-        margin-bottom: 12px;
+        padding: 8px 0;
+        border-bottom: 1px dashed #f1f5f9;
         font-size: 13.5px;
         color: #334155;
-        line-height: 1.55;
+        line-height: 1.6;
     }
 
     .panduan-steps li:last-child {
-        margin-bottom: 0;
+        border-bottom: none;
+        padding-bottom: 0;
     }
 
     .panduan-step-num {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: #f1f5f9;
-        color: #1b365d;
         font-size: 12px;
         font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        font-variant-numeric: tabular-nums;
+        color: #b45309;
+        min-width: 22px;
         flex-shrink: 0;
-        margin-top: 1px;
     }
 
     .panduan-card-cta {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 13px;
+        gap: 7px;
+        font-size: 13.5px;
         font-weight: 700;
         color: #1b365d;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        padding: 8px 16px;
-        border-radius: 8px;
+        padding: 6px 0 0;
         text-decoration: none;
         align-self: flex-start;
-        transition: all 0.18s ease;
+        transition: color 0.16s ease, gap 0.16s ease;
     }
 
     .panduan-card-cta:hover {
-        background: #1b365d;
-        color: #ffffff;
-        border-color: #1b365d;
+        color: #b45309;
+        gap: 10px;
         text-decoration: none;
     }
 
@@ -284,106 +275,98 @@
     <div class="container">
         <div class="panduan-header text-center">
             <div class="panduan-kicker">Petunjuk Penggunaan Portal</div>
-            <h2 class="panduan-title">PANDUAN LAYANAN SIDESA MANCAGAR</h2>
+            <h2 class="panduan-title">Panduan Layanan SIDESA Mancagar</h2>
             <p class="panduan-sub">
-                Ikuti langkah ringkas di bawah ini untuk mendaftar akun warga, mengajukan surat keterangan secara daring, memesan produk lokal, serta mengakses materi pembelajaran masyarakat.
+                Ikuti langkah ringkas di bawah ini untuk mengakses akun warga, mengajukan surat keterangan secara daring, memesan produk lokal, serta membuka materi pembelajaran masyarakat.
             </p>
         </div>
 
         {{-- Tombol Pintas ke Layanan --}}
         <div class="panduan-shortcuts">
             <a href="{{ route('register.user') }}" class="panduan-shortcut-btn">
-                <i class="fa fa-user-plus"></i> Daftar Akun Warga
+                <i class="fa fa-user-plus" aria-hidden="true"></i> Daftar Akun Warga
             </a>
             <a href="{{ route('surat') }}" class="panduan-shortcut-btn">
-                <i class="fa fa-file-text-o"></i> Buat Surat Daring
+                <i class="fa fa-file-text-o" aria-hidden="true"></i> Buat Surat Daring
             </a>
             <a href="{{ route('produk.index') }}" class="panduan-shortcut-btn">
-                <i class="fa fa-shopping-bag"></i> Katalog Produk Desa
+                <i class="fa fa-shopping-bag" aria-hidden="true"></i> Katalog Produk Desa
             </a>
             <a href="{{ route('elearning.index') }}" class="panduan-shortcut-btn">
-                <i class="fa fa-graduation-cap"></i> Modul E-Learning
+                <i class="fa fa-graduation-cap" aria-hidden="true"></i> Modul E-Learning
             </a>
         </div>
 
         {{-- 4 Panduan Langkah demi Langkah --}}
         <div class="panduan-grid">
             {{-- Panduan 1 --}}
-            <div class="panduan-card">
+            <div class="panduan-card panduan-card--primary">
                 <div class="panduan-card-head">
-                    <div class="panduan-card-icon"><i class="fa fa-user-plus"></i></div>
-                    <div>
-                        <h3>1. Registrasi &amp; Login Akun Warga</h3>
-                        <span>Prasyarat pengajuan surat daring</span>
-                    </div>
+                    <span class="panduan-card-index">Alur 01</span>
+                    <h3>Aktivasi &amp; Login Akun Warga</h3>
+                    <span class="panduan-card-note">Menggunakan NIK yang tercatat di data penduduk desa</span>
                 </div>
                 <ol class="panduan-steps">
-                    <li><span class="panduan-step-num">1</span><span>Klik menu <strong>Masuk</strong> pada bilah navigasi atas, lalu pilih tautan <strong>Buat Akun Baru</strong> (<code>/register/user</code>).</span></li>
-                    <li><span class="panduan-step-num">2</span><span>Isi nama lengkap, alamat email aktif, dan kata sandi (minimal 8 karakter), lalu simpan pendaftaran.</span></li>
-                    <li><span class="panduan-step-num">3</span><span>Kembali ke halaman <strong>Login</strong>, masukkan email dan kata sandi, pilih peran <strong>User</strong>, kemudian klik <strong>Login</strong>.</span></li>
-                    <li><span class="panduan-step-num">4</span><span>Sistem otomatis mengarahkan Anda langsung ke halaman formulir layanan surat daring.</span></li>
+                    <li><span class="panduan-step-num">01</span><span>Klik menu <strong>Masuk</strong> pada bilah navigasi atas, lalu masukkan <strong>16 digit NIK</strong> dan kata sandi akun Anda pada tab <strong>Warga Desa</strong>.</span></li>
+                    <li><span class="panduan-step-num">02</span><span>Jika belum terdaftar di data kependudukan desa, pilih <strong>Daftar Akun Warga</strong> untuk mengajukan verifikasi identitas ke Admin Desa.</span></li>
+                    <li><span class="panduan-step-num">03</span><span>Pada login pertama, lengkapi verifikasi <strong>nomor WhatsApp (OTP 6 digit)</strong> dan buat kata sandi pribadi agar akun aman.</span></li>
+                    <li><span class="panduan-step-num">04</span><span>Setelah aktif, sistem mengarahkan Anda langsung ke halaman layanan surat daring.</span></li>
                 </ol>
-                <a href="{{ route('register.user') }}" class="panduan-card-cta">
-                    Daftar Sekarang <i class="fa fa-arrow-right"></i>
+                <a href="{{ route('login') }}" class="panduan-card-cta">
+                    Masuk ke Portal Warga <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
 
             {{-- Panduan 2 --}}
-            <div class="panduan-card panduan-card--amber">
+            <div class="panduan-card panduan-card--primary">
                 <div class="panduan-card-head">
-                    <div class="panduan-card-icon"><i class="fa fa-file-text"></i></div>
-                    <div>
-                        <h3>2. Pengajuan Surat Daring (SKTM, SKU, SKD)</h3>
-                        <span>Dilengkapi pencarian otomatis NIK</span>
-                    </div>
+                    <span class="panduan-card-index">Alur 02</span>
+                    <h3>Pengajuan Surat Daring (SKTM, SKU, SKD)</h3>
+                    <span class="panduan-card-note">Terintegrasi pencarian otomatis NIK dan verifikasi QR</span>
                 </div>
                 <ol class="panduan-steps">
-                    <li><span class="panduan-step-num">1</span><span>Setelah login, buka menu <strong>Pelayanan &rarr; Buat Surat</strong> (<code>/surat</code>).</span></li>
-                    <li><span class="panduan-step-num">2</span><span>Ketik <strong>16 digit NIK</strong> Anda. Sistem akan menarik otomatis Nomor KK, Nama, TTL, pekerjaan, dan alamat RT/RW dari data penduduk desa.</span></li>
-                    <li><span class="panduan-step-num">3</span><span>Pilih jenis surat (<strong>SKTM</strong>, <strong>SKU</strong>, atau <strong>Surat Domisili</strong>), isi keperluan permohonan serta nomor WhatsApp aktif, lalu kirim.</span></li>
-                    <li><span class="panduan-step-num">4</span><span>Kasi Pelayanan akan memverifikasi berkas, menerbitkan surat PDF resmi, dan mengonfirmasi pengambilan melalui WhatsApp Anda.</span></li>
+                    <li><span class="panduan-step-num">01</span><span>Setelah login, buka menu <strong>Layanan &rarr; Buat Surat</strong>.</span></li>
+                    <li><span class="panduan-step-num">02</span><span>Masukkan <strong>16 digit NIK</strong>. Sistem otomatis menampilkan Nomor KK, Nama, TTL, pekerjaan, dan alamat RT/RW dari data penduduk desa.</span></li>
+                    <li><span class="panduan-step-num">03</span><span>Pilih jenis surat (<strong>SKTM</strong>, <strong>SKU</strong>, atau <strong>Surat Domisili</strong>), isi keperluan permohonan serta nomor WhatsApp aktif, lalu kirim.</span></li>
+                    <li><span class="panduan-step-num">04</span><span>Setelah disetujui Admin Desa, notifikasi terkirim ke WhatsApp Anda dan surat PDF resmi bertanda tangan serta QR Code dapat langsung diunduh dan dicetak mandiri.</span></li>
                 </ol>
                 <a href="{{ route('surat') }}" class="panduan-card-cta">
-                    Buka Formulir Surat <i class="fa fa-arrow-right"></i>
+                    Buka Formulir Surat <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
 
             {{-- Panduan 3 --}}
-            <div class="panduan-card panduan-card--green">
+            <div class="panduan-card">
                 <div class="panduan-card-head">
-                    <div class="panduan-card-icon"><i class="fa fa-shopping-bag"></i></div>
-                    <div>
-                        <h3>3. Pemesanan Produk Desa via WhatsApp</h3>
-                        <span>Tanpa perlu login, langsung terhubung penjual</span>
-                    </div>
+                    <span class="panduan-card-index">Alur 03</span>
+                    <h3>Pemesanan Produk Desa via WhatsApp</h3>
+                    <span class="panduan-card-note">Terbuka tanpa login, langsung terhubung dengan penjual</span>
                 </div>
                 <ol class="panduan-steps">
-                    <li><span class="panduan-step-num">1</span><span>Buka menu <strong>Produk</strong> (<code>/produk</code>) untuk melihat etalase UMKM dan produk olahan warga Desa Mancagar.</span></li>
-                    <li><span class="panduan-step-num">2</span><span>Gunakan kotak pencarian atau tombol <strong>kategori cepat</strong> (Kerajinan, Pertanian, Makanan, Minuman) untuk menyaring produk.</span></li>
-                    <li><span class="panduan-step-num">3</span><span>Klik <strong>Detail</strong> untuk membaca deskripsi, harga, dan stok yang tersedia.</span></li>
-                    <li><span class="panduan-step-num">4</span><span>Tekan tombol <strong>Pesan WA</strong> agar langsung terhubung ke WhatsApp dengan pesan pemesanan yang sudah terisi otomatis.</span></li>
+                    <li><span class="panduan-step-num">01</span><span>Buka menu <strong>Produk</strong> untuk melihat etalase UMKM dan produk olahan warga Desa Mancagar.</span></li>
+                    <li><span class="panduan-step-num">02</span><span>Gunakan kotak pencarian atau filter kategori (Kerajinan, Pertanian, Makanan, Minuman, Jasa) untuk menyaring produk.</span></li>
+                    <li><span class="panduan-step-num">03</span><span>Klik <strong>Detail</strong> untuk melihat deskripsi lengkap, harga, dan ketersediaan stok.</span></li>
+                    <li><span class="panduan-step-num">04</span><span>Tekan tombol <strong>Pesan WA</strong> agar langsung terhubung ke WhatsApp dengan format pesan pemesanan otomatis.</span></li>
                 </ol>
                 <a href="{{ route('produk.index') }}" class="panduan-card-cta">
-                    Jelajahi Produk Desa <i class="fa fa-arrow-right"></i>
+                    Jelajahi Produk Desa <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
 
             {{-- Panduan 4 --}}
-            <div class="panduan-card panduan-card--blue">
+            <div class="panduan-card">
                 <div class="panduan-card-head">
-                    <div class="panduan-card-icon"><i class="fa fa-comments"></i></div>
-                    <div>
-                        <h3>4. Akses E-Learning &amp; Chatbot FAQ 24 Jam</h3>
-                        <span>Edukasi masyarakat &amp; tanya jawab otomatis</span>
-                    </div>
+                    <span class="panduan-card-index">Alur 04</span>
+                    <h3>Akses E-Learning &amp; Chatbot FAQ 24 Jam</h3>
+                    <span class="panduan-card-note">Materi edukasi masyarakat dan asisten informasi otomatis</span>
                 </div>
                 <ol class="panduan-steps">
-                    <li><span class="panduan-step-num">1</span><span>Buka menu <strong>E-Learning</strong> (<code>/e-learning</code>) untuk mempelajari materi <strong>Hidup Sehat (PHBS)</strong>, <strong>Pengolahan Sampah</strong>, dan <strong>Manajemen Keuangan</strong> secara gratis.</span></li>
-                    <li><span class="panduan-step-num">2</span><span>Klik ikon <strong>Chatbot</strong> mengambang di sudut kanan bawah halaman kapan saja (aktif 24 jam).</span></li>
-                    <li><span class="panduan-step-num">3</span><span>Ketik pertanyaan singkat seputar syarat surat, jam kantor, produk desa, atau berita terbaru, dan asisten virtual akan menjawab otomatis.</span></li>
+                    <li><span class="panduan-step-num">01</span><span>Buka menu <strong>E-Learning</strong> untuk mempelajari materi <strong>Hidup Sehat (PHBS)</strong>, <strong>Pengolahan Sampah</strong>, dan <strong>Manajemen Keuangan</strong> beserta kuis interaktifnya.</span></li>
+                    <li><span class="panduan-step-num">02</span><span>Klik ikon <strong>Chatbot</strong> di sudut kanan bawah halaman kapan saja untuk menanyakan informasi layanan desa.</span></li>
+                    <li><span class="panduan-step-num">03</span><span>Ketik pertanyaan singkat seputar syarat surat, jam kantor, produk desa, atau berita terbaru untuk memperoleh jawaban otomatis.</span></li>
                 </ol>
                 <a href="{{ route('elearning.index') }}" class="panduan-card-cta">
-                    Buka Modul E-Learning <i class="fa fa-arrow-right"></i>
+                    Buka Modul E-Learning <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -392,7 +375,7 @@
         <div class="panduan-faq-panel">
             <div class="text-center" style="margin-bottom: 22px;">
                 <div class="panduan-kicker">Pertanyaan Umum</div>
-                <h3 class="panduan-title" style="font-size: 22px;">FAQ LAYANAN SIDESA</h3>
+                <h3 class="panduan-title" style="font-size: 21px;">FAQ Layanan SIDESA</h3>
             </div>
 
             @php

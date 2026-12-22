@@ -33,11 +33,6 @@ class Surat_KeteranganUsahaController extends Controller
         ));
     }
 
-    public function create()
-    {
-        return view('surat_KeteranganUsaha.create');
-    }
-
     public function destroy(string $id)
     {
         $surat__KeteranganUsaha = Surat::sku()->findOrFail($id);

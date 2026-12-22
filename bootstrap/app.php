@@ -3,6 +3,7 @@
 use App\Http\Middleware\Admin;
 use App\Http\Middleware\checkuser;
 use App\Http\Middleware\Karangtaruna;
+use App\Http\Middleware\StaffIdleTimeout;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => Admin::class,
             'karangtaruna' => Karangtaruna::class,
             'checkuser' => checkuser::class,
-
+            'staff.idle' => StaffIdleTimeout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

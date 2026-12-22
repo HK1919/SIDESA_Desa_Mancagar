@@ -6,6 +6,10 @@
 @section('visual_subtitle', 'Masuk memakai 16 digit NIK terdaftar dan sandi bawaan (Tempat Lahir + Tanggal Lahir) untuk mengajukan surat bagi anggota 1 KK serta mengunduh PDF resmi berstempel desa dan QR verifikasi.')
 @section('mobile_subtitle', 'Kec. Lebakwangi, Kab. Kuningan')
 
+@section('visual_stepper')
+    <div id="authStepperWrap" class="sidesa-auth-stepper" aria-label="Alur layanan SIDESA"></div>
+@endsection
+
 @push('styles')
 <style>
     @media (min-width: 992px) {
@@ -163,13 +167,90 @@
         font-size: 13px;
         color: #64748b;
     }
+
+    .auth-tip-box {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #475569;
+    }
+
+    .auth-safe-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #475569;
+    }
+
+    .sidesa-auth-stepper {
+        margin-top: 26px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 4px;
+        position: relative;
+        max-width: 410px;
+    }
+
+    .sidesa-auth-stepper::before {
+        content: "";
+        position: absolute;
+        top: 9px;
+        left: 16px;
+        right: 16px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.22);
+        z-index: 0;
+    }
+
+    .sidesa-step-item {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        flex: 1;
+        gap: 6px;
+    }
+
+    .sidesa-step-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #1b365d;
+        border: 2px solid #fbbf24;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 800;
+        color: #fbbf24;
+    }
+
+    .sidesa-step-item.is-first .sidesa-step-dot {
+        background: #fbbf24;
+        color: #10233f;
+    }
+
+    .sidesa-step-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #e2e8f0;
+        line-height: 1.25;
+    }
 </style>
 @endpush
 
 @section('content')
     @php
-        $initialMode = old('login_mode', 'warga');
-        if ($errors->has('email') || $errors->has('level')) {
+        $initialMode = old('login_mode', request('tab') === 'staff' ? 'staff' : 'warga');
+        if ($errors->has('email')) {
             $initialMode = 'staff';
         }
     @endphp
@@ -260,15 +341,15 @@
         </div>
     </form>
 
-    {{-- Form Login Pengelola (Ringkas 1 Layar) --}}
+    {{-- Form Login Pengelola (Ringkas 1 Layar, Deteksi Peran Otomatis, Tanpa Remember Me) --}}
     <form id="formLoginStaff" method="POST" action="{{ route('login') }}" class="auth-login-form {{ $initialMode === 'staff' ? '' : 'd-none' }}">
         @csrf
         <input type="hidden" name="login_mode" value="staff">
 
-        <div class="mb-2">
+        <div class="mb-3">
             <label for="email" class="form-label">Email Pengelola</label>
             <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
-                   name="email" value="{{ old('email') }}" placeholder="admin@desa.go.id" autocomplete="email" required>
+                   name="email" value="{{ old('email') }}" placeholder="Masukkan email resmi pengelola" autocomplete="email" required>
             @error('email')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
@@ -291,24 +372,12 @@
             </div>
         </div>
 
-        <div class="mb-2">
-            <label for="level" class="form-label">Peran Pengelola</label>
-            <select id="level" name="level" class="form-select @error('level') is-invalid @enderror" required>
-                <option value="">Pilih peran</option>
-                <option value="admin" {{ old('level') === 'admin' ? 'selected' : '' }}>Admin Desa</option>
-                <option value="karangtaruna" {{ old('level') === 'karangtaruna' ? 'selected' : '' }}>Karang Taruna</option>
-            </select>
-            @error('level')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
-
         <div class="auth-row-util">
-            <div class="form-check m-0">
-                <input class="form-check-input" type="checkbox" name="remember" id="rememberStaff" value="1">
-                <label class="form-check-label text-muted" for="rememberStaff">Ingat saya</label>
-            </div>
-            <button type="button" class="auth-text-btn" data-bs-toggle="modal" data-bs-target="#modalLupaSandi">
+            <span class="auth-safe-pill">
+                <i class="fa fa-lock" style="color: #b45309;" aria-hidden="true"></i>
+                <span>Sesi aman: otomatis keluar 30 menit</span>
+            </span>
+            <button type="button" class="auth-text-btn" data-bs-toggle="modal" data-bs-target="#modalLupaSandiStaff">
                 Lupa sandi?
             </button>
         </div>
@@ -319,8 +388,13 @@
             </button>
         </div>
 
+        <div class="auth-tip-box">
+            <i class="fa fa-shield me-1" style="color: #1b365d;" aria-hidden="true"></i>
+            Peran <strong>Admin Desa</strong> dan <strong>Karang Taruna</strong> dideteksi otomatis. Demi keamanan komputer kantor bersama, sesi pengelola tidak menyimpan opsi <em>Ingat saya</em>.
+        </div>
+
         <div class="auth-compact-footer">
-            <span>Khusus Admin &amp; Karang Taruna</span>
+            <span>Khusus Admin Desa &amp; Karang Taruna</span>
             <button type="button" class="auth-text-btn" data-bs-toggle="modal" data-bs-target="#modalCekSurat">
                 <i class="fa fa-qrcode me-1" aria-hidden="true"></i>Cek Surat
             </button>
@@ -404,8 +478,46 @@
                     </form>
 
                     <div class="pt-2 border-top small text-muted" style="line-height: 1.55;">
-                        <strong>Belum mendaftarkan WhatsApp di akun atau pengelola lupa sandi?</strong>
-                        Hubungi <a href="{{ url('/kontak') }}" class="fw-semibold" style="color: #1b365d;">Kasi Pelayanan / Admin Desa</a> untuk reset manual ke sandi bawaan desa.
+                        <strong>Belum mendaftarkan WhatsApp di akun?</strong>
+                        Hubungi <a href="{{ url('/kontak') }}" class="fw-semibold" style="color: #1b365d;">Kasi Pelayanan / Admin Desa</a> untuk reset manual ke sandi bawaan desa. Kata sandi tidak pernah dikirim lewat WhatsApp atau email.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Lupa Kata Sandi Khusus Pengelola (Tautan Email 30 Menit + Eskalasi Berjenjang) --}}
+    <div class="modal fade" id="modalLupaSandiStaff" tabindex="-1" aria-labelledby="modalLupaSandiStaffLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: 1px solid #e2e8f0;">
+                <div class="modal-header border-bottom-0 pb-1">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="modalLupaSandiStaffLabel" style="color: #1b365d;">
+                            <i class="fa fa-envelope-o me-1" style="color: #b45309;"></i> Reset Kata Sandi Pengelola
+                        </h5>
+                        <div class="small text-muted">Tautan untuk membuat kata sandi baru dikirim ke email pengelola terdaftar (berlaku 30 menit).</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body pt-2" style="font-size: 13.5px; color: #334155;">
+                    <div id="staffResetAlert" class="alert d-none py-2 px-3 mb-3" style="font-size: 12.5px; border-radius: 9px;"></div>
+                    <div id="staffResetDemoBox" class="d-none p-2 rounded mb-3 small" style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e;"></div>
+
+                    <form id="formStaffResetEmail">
+                        <div class="mb-3">
+                            <label for="staffResetEmail" class="form-label fw-semibold mb-1">Email Pengelola Terdaftar <span class="text-danger">*</span></label>
+                            <input type="email" id="staffResetEmail" class="form-control" placeholder="Masukkan email akun Admin Desa atau Karang Taruna" required>
+                        </div>
+                        <div class="d-grid mb-3">
+                            <button type="submit" id="btnSendStaffReset" class="btn btn-primary fw-semibold py-2" style="background: #1b365d; border-color: #1b365d; border-radius: 10px;">
+                                <i class="fa fa-paper-plane me-1"></i> Kirim Tautan Reset ke Email
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="pt-2 border-top small text-muted" style="line-height: 1.55;">
+                        <strong>Tidak dapat mengakses email akun?</strong>
+                        Pengurus Karang Taruna hubungi <strong>Admin Desa</strong>; Admin Desa hubungi <strong>Sekretaris Desa / Admin Utama</strong> untuk pemulihan manual. Kata sandi tidak pernah dikirim lewat email atau WhatsApp.
                     </div>
                 </div>
             </div>
@@ -458,20 +570,32 @@ document.addEventListener('DOMContentLoaded', function () {
         warga: {
             eyebrow: 'Layanan Warga Desa Mancagar',
             title: 'Ajukan & Unduh Surat Resmi Tanpa Perlu ke Kantor Desa',
-            sub: 'Masuk memakai 16 digit NIK terdaftar dan sandi bawaan (Tempat Lahir + Tanggal Lahir) untuk mengajukan surat bagi anggota 1 KK serta mengunduh PDF resmi berstempel desa dan QR verifikasi.'
+            sub: 'Masuk memakai 16 digit NIK terdaftar dan sandi bawaan (Tempat Lahir + Tanggal Lahir) untuk mengajukan surat bagi anggota 1 KK serta mengunduh PDF resmi berstempel desa dan QR verifikasi.',
+            steps: ['Masuk NIK', 'Ajukan Surat', 'Verifikasi', 'Notif WA', 'Cetak QR']
         },
         staff: {
             eyebrow: 'Panel Pengelolaan Desa',
             title: 'Kelola Administrasi, Publikasi, dan Layanan Warga',
-            sub: 'Akses khusus Admin Desa dan Karang Taruna untuk memverifikasi permohonan surat, mendata warga baru, mengelola kependudukan, berita, agenda, katalog UMKM, serta modul E-Learning.'
+            sub: 'Akses khusus Admin Desa dan Karang Taruna untuk memverifikasi permohonan surat, mendata warga baru, mengelola kependudukan, berita, agenda, katalog UMKM, serta modul E-Learning.',
+            steps: ['Masuk Email', 'Tinjau Berkas', 'Setujui', 'Terbit QR & WA']
         }
     };
+
+    var stepperWrap = document.getElementById('authStepperWrap');
 
     function applyPanelCopy(mode) {
         var copy = panelCopy[mode] || panelCopy.warga;
         if (visualEyebrow) visualEyebrow.textContent = copy.eyebrow;
         if (visualTitle) visualTitle.textContent = copy.title;
         if (visualSub) visualSub.textContent = copy.sub;
+        if (stepperWrap && Array.isArray(copy.steps)) {
+            stepperWrap.innerHTML = copy.steps.map(function (label, idx) {
+                return '<div class="sidesa-step-item' + (idx === 0 ? ' is-first' : '') + '">'
+                    + '<span class="sidesa-step-dot">' + (idx + 1) + '</span>'
+                    + '<span class="sidesa-step-label">' + label + '</span>'
+                    + '</div>';
+            }).join('');
+        }
     }
 
     if (nikInput) {
@@ -643,6 +767,65 @@ document.addEventListener('DOMContentLoaded', function () {
             .finally(function () {
                 btnVerifyOtp.disabled = false;
                 btnVerifyOtp.innerHTML = '<i class="fa fa-check-circle me-1"></i> Verifikasi &amp; Simpan Sandi Baru';
+            });
+        });
+    }
+
+    // Staff Email Password Reset Flow (30-min token link + local test fallback)
+    var formStaffReset = document.getElementById('formStaffResetEmail');
+    var staffResetAlert = document.getElementById('staffResetAlert');
+    var staffResetDemoBox = document.getElementById('staffResetDemoBox');
+    var btnSendStaffReset = document.getElementById('btnSendStaffReset');
+
+    if (formStaffReset) {
+        formStaffReset.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (staffResetAlert) {
+                staffResetAlert.className = 'alert d-none py-2 px-3 mb-3';
+                staffResetAlert.textContent = '';
+            }
+            if (staffResetDemoBox) {
+                staffResetDemoBox.className = 'd-none p-2 rounded mb-3 small';
+                staffResetDemoBox.innerHTML = '';
+            }
+
+            var emailVal = (document.getElementById('staffResetEmail')?.value || '').trim();
+            btnSendStaffReset.disabled = true;
+            btnSendStaffReset.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Mengirim tautan...';
+
+            fetch(@json(route('staff.password.email')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ email: emailVal })
+            })
+            .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+            .then(function (result) {
+                if (!result.ok || !result.data.success) {
+                    var errMsg = result.data.message || (result.data.errors ? Object.values(result.data.errors)[0][0] : 'Gagal mengirim tautan pemulihan.');
+                    staffResetAlert.className = 'alert alert-danger py-2 px-3 mb-3';
+                    staffResetAlert.textContent = errMsg;
+                    return;
+                }
+                staffResetAlert.className = 'alert alert-success py-2 px-3 mb-3';
+                staffResetAlert.textContent = result.data.message || 'Tautan pemulihan kata sandi telah dikirim ke email Anda.';
+
+                if (result.data.demo_reset_url && staffResetDemoBox) {
+                    staffResetDemoBox.classList.remove('d-none');
+                    staffResetDemoBox.innerHTML = '<strong>Mode Uji Lokal (SMTP Gmail belum diisi di .env):</strong> '
+                        + '<a href="' + result.data.demo_reset_url + '" class="fw-bold" style="color:#1b365d;text-decoration:underline;">Klik di sini untuk membuka tautan reset (berlaku 30 menit)</a>';
+                }
+            })
+            .catch(function () {
+                staffResetAlert.className = 'alert alert-danger py-2 px-3 mb-3';
+                staffResetAlert.textContent = 'Terjadi gangguan koneksi. Coba beberapa saat lagi.';
+            })
+            .finally(function () {
+                btnSendStaffReset.disabled = false;
+                btnSendStaffReset.innerHTML = '<i class="fa fa-paper-plane me-1"></i> Kirim Tautan Reset ke Email';
             });
         });
     }

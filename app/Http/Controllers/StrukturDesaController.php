@@ -107,9 +107,6 @@ class StrukturDesaController extends Controller
         if ($aparatur->foto && Storage::disk('public')->exists($aparatur->foto)) {
             Storage::disk('public')->delete($aparatur->foto);
         }
-        if ($aparatur->gambar_struktur && Storage::disk('public')->exists($aparatur->gambar_struktur)) {
-            Storage::disk('public')->delete($aparatur->gambar_struktur);
-        }
 
         $aparatur->delete();
 

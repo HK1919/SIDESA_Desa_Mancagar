@@ -90,6 +90,16 @@
         </li>
 
         <li class="nav-item">
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                    style="border-radius: 9px; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-color: #cbd5e1; color: #1b365d;"
+                    data-bs-toggle="modal" data-bs-target="#modalGantiSandiPengelola"
+                    title="Ganti Kata Sandi Akun">
+                <i class="fas fa-key" aria-hidden="true"></i>
+                <span class="d-none d-md-inline">Ganti Sandi</span>
+            </button>
+        </li>
+
+        <li class="nav-item">
             <form action="{{ route('logout') }}" method="POST" class="mb-0">
                 @csrf
                 <button type="submit" class="sidesa-logout-btn" title="Keluar dari panel">

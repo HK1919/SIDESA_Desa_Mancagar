@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminWargaRegistrationController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AgendaKarangtarunaController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\StaffPasswordResetController;
 use App\Http\Controllers\Auth\UserRegisterController;
 use App\Http\Controllers\Auth\WargaPasswordResetController;
 use App\Http\Controllers\Auth\WargaSetupController;
@@ -25,8 +26,6 @@ use App\Http\Controllers\SuratController;
 use App\Http\Controllers\TampilanuserController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ChatbotController;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/kontak', function () {
@@ -54,16 +53,13 @@ Route::get('/visimisi', function () {
     ]);
 });
 
-Route::get('/login', function () {
-    return view('auth/login', [
-        'title' => 'login',
-    ]);
-});
-
-// web.php
+// Autentikasi Warga & Pengelola (endpoint eksplisit tanpa route reset legacy)
+Route::get('/login', [LoginController::class, 'showLoginForm'])
+    ->middleware('guest')
+    ->name('login');
+Route::post('/login', [LoginController::class, 'login'])
+    ->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-
-Auth::routes(['register' => false]);
 
 // Register User Only
 Route::get('/register/user', [UserRegisterController::class, 'showRegisterForm'])->name('register.user');
@@ -76,6 +72,17 @@ Route::post('/lupa-sandi/kirim-otp', [WargaPasswordResetController::class, 'send
 Route::post('/lupa-sandi/verifikasi-reset', [WargaPasswordResetController::class, 'verifyAndReset'])
     ->middleware('throttle:10,1')
     ->name('warga.password.otp.verify');
+
+// Reset Kata Sandi Pengelola via Tautan Email (Berlaku 30 Menit)
+Route::post('/pengelola/lupa-sandi', [StaffPasswordResetController::class, 'sendResetLink'])
+    ->middleware('throttle:5,1')
+    ->name('staff.password.email');
+Route::get('/pengelola/reset-sandi/{token}', [StaffPasswordResetController::class, 'showResetForm'])
+    ->middleware('guest')
+    ->name('staff.password.reset');
+Route::post('/pengelola/reset-sandi', [StaffPasswordResetController::class, 'resetPassword'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('staff.password.update');
 
 // Route layanan surat & pencarian NIK otomatis (wajib login semua peran)
 Route::group(['middleware' => ['auth']], function () {
@@ -121,7 +128,7 @@ Route::get('/produk/{slug}', [ProductCatalogController::class, 'show'])->name('p
 //midleware login admin dan karangtaruna
 
 //admin
-Route::group(['middleware' => ['auth', 'admin']], function () {
+Route::group(['middleware' => ['auth', 'admin', 'staff.idle']], function () {
 
     // verifikasi / persetujuan surat & notifikasi navbar admin
     Route::put('store/update/{id}', [TampilanuserController::class, 'update'])->name('surattupdate');
@@ -280,10 +287,11 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
 
 });
 
-//karangtaruna
-Route::group(['middleware' => ['auth', 'checkuser']], function () {
+//karangtaruna & pengelola desa
+Route::group(['middleware' => ['auth', 'checkuser', 'staff.idle']], function () {
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('pengelola/ganti-sandi', [StaffPasswordResetController::class, 'changePassword'])->name('staff.password.change');
 
     Route::group([
         'prefix' => 'agenda_karangtaruna',

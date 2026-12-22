@@ -36,7 +36,7 @@
 		<script type="text/javascript" src="{{ asset('constra/js/jquery.colorbox.js') }}"></script>
 		<script type="text/javascript" src="{{ asset('constra/js/isotope.js') }}"></script>
 		<script type="text/javascript" src="{{ asset('constra/js/ini.isotope.js') }}"></script>
-		<script type="text/javascript" src="{{ asset('constra/js/custom.js') }}"></script>
+		<script type="text/javascript" src="{{ asset('constra/js/custom.js') }}?v={{ filemtime(public_path('constra/js/custom.js')) }}"></script>
 		<script type="text/javascript" src="{{ asset('constra/js/owl.carousel.min.js') }}"></script>
 
 		@stack('script')

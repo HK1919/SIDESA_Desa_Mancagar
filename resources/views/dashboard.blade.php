@@ -88,7 +88,7 @@
 
         <div class="col-12 col-sm-6 col-xl-3">
             <a href="{{ route('beritaindex') }}" class="sidesa-kpi-card">
-                <div class="sidesa-kpi-icon kpi-indigo"><i class="fas fa-newspaper"></i></div>
+                <div class="sidesa-kpi-icon kpi-slate"><i class="fas fa-newspaper"></i></div>
                 <div>
                     <span class="sidesa-kpi-label">Berita Desa</span>
                     <span class="sidesa-kpi-value">{{ number_format($berita) }}</span>
@@ -468,7 +468,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') return;
 
-    var palette = ['#1b365d', '#d97706', '#0f766e', '#2563eb', '#6366f1', '#0891b2', '#64748b'];
+    var palette = ['#1b365d', '#d97706', '#0f766e', '#0369a1', '#b45309', '#475569', '#64748b'];
 
     // 1. Komposisi Gender (Doughnut)
     new Chart(document.getElementById('genderChart').getContext('2d'), {

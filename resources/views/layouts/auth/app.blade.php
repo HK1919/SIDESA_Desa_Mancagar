@@ -398,6 +398,7 @@
                 <span id="authVisualEyebrow" class="sidesa-auth-eyebrow">@yield('visual_eyebrow', 'Sistem Informasi Desa')</span>
                 <h1 id="authVisualTitle" class="sidesa-auth-visual-title">@yield('visual_title', 'Layanan Digital Desa dalam Satu Portal')</h1>
                 <p id="authVisualSub" class="sidesa-auth-visual-sub">@yield('visual_subtitle', 'Masuk untuk mengajukan layanan surat daring, mengelola data kependudukan, berita desa, agenda kegiatan, dan katalog UMKM Desa Mancagar.')</p>
+                @yield('visual_stepper')
             </div>
 
             <div class="sidesa-auth-visual-foot">
