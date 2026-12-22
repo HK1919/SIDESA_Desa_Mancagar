@@ -34,6 +34,7 @@
                     <p class="sidesa-subpage-sub">Jadwal kegiatan resmi Pemerintah Desa Mancagar beserta waktu dan lokasi pelaksanaan.</p>
                 </div>
 
+                <div class="sidesa-agenda-list-grid">
                 @forelse ($agenda as $agendas)
                     @php
                         $tgl = \Carbon\Carbon::parse($agendas->tanggal)->locale('id');
@@ -92,6 +93,7 @@
                         Belum ada agenda kegiatan desa yang dijadwalkan.
                     </div>
                 @endforelse
+                </div>
             </div>
 
             <aside class="col-lg-4">

@@ -384,6 +384,30 @@
                 font-size: 16px;
                 min-height: 46px;
             }
+
+            .sidesa-auth-back a,
+            .sidesa-auth-back button {
+                min-height: 44px;
+                padding: 6px 0;
+            }
+
+            .sidesa-auth-mobile-brand a {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            .sidesa-pw-toggle {
+                width: 44px;
+                height: 44px;
+                top: 1px;
+            }
+
+            .btn-sidesa-primary {
+                min-height: 46px;
+            }
         }
     </style>
     @stack('styles')

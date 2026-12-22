@@ -209,14 +209,74 @@
         .info-kpi-grid {
             grid-template-columns: repeat(2, 1fr);
         }
+        .info-side-stack {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .info-side-stack .info-chart-card {
+            margin-bottom: 0;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .info-sub {
+            text-align: justify;
+            text-justify: inter-word;
+            line-height: 1.65;
+        }
+        .info-side-stack {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        .info-rt-table {
+            font-size: 11px;
+            table-layout: fixed;
+            width: 100%;
+        }
+        .info-rt-table th,
+        .info-rt-table td {
+            padding: 7px 3px;
+            white-space: nowrap;
+        }
     }
 
     @media (max-width: 575px) {
         .info-kpi-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .info-kpi-card {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 14px 10px;
+            gap: 8px;
+            border-radius: 12px;
+        }
+        .info-kpi-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+            border-radius: 10px;
+        }
+        .info-kpi-num {
+            font-size: 21px;
+            line-height: 1.15;
+        }
+        .info-kpi-label {
+            font-size: 11.5px;
+            line-height: 1.25;
+            margin-top: 2px;
+        }
+        .info-kpi-pct {
+            font-size: 10.5px;
+            line-height: 1.3;
+            margin-top: 3px;
         }
         .info-chart-card {
-            padding: 18px 16px;
+            padding: 16px 12px;
         }
     }
 </style>
@@ -293,9 +353,9 @@
             </div>
         </div>
 
-        {{-- Baris 1: Persebaran RT (col-md-8) & Jenis Kelamin (col-md-4) --}}
-        <div class="row">
-            <div class="col-md-8">
+        {{-- Baris 1: Persebaran RT (col-lg-8) & Jenis Kelamin (col-lg-4) --}}
+        <div class="row g-3">
+            <div class="col-lg-8">
                 <div class="info-chart-card">
                     <div class="info-chart-head">
                         <h3 class="info-chart-title">Persebaran Penduduk per RT (RT 01 – RT 07)</h3>
@@ -332,7 +392,8 @@
                 </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-lg-4">
+                <div class="info-side-stack">
                 <div class="info-chart-card">
                     <div class="info-chart-head">
                         <h3 class="info-chart-title">Komposisi Jenis Kelamin</h3>
@@ -379,6 +440,7 @@
                             </li>
                         @endforeach
                     </ul>
+                </div>
                 </div>
             </div>
         </div>

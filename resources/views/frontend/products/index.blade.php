@@ -360,32 +360,78 @@
 
         @media (max-width: 767px) {
             .product-filter-bar {
-                padding: 14px;
-                gap: 12px;
+                padding: 12px;
+                gap: 10px;
             }
             .product-cat-chips {
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+                flex-wrap: wrap;
+                overflow-x: visible;
                 width: 100%;
-                padding-bottom: 4px;
+                gap: 6px;
+                padding-bottom: 0;
             }
             .product-cat-chip {
                 flex-shrink: 0;
-                min-height: 38px;
+                min-height: 44px;
+                padding: 8px 12px;
+                font-size: 12.5px;
             }
             .product-search-form {
                 flex: 1 1 100%;
                 max-width: 100%;
             }
-        }
-
-        @media (max-width: 575px) {
             .product-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .product-card {
+                border-radius: 12px;
+            }
+            .product-image-wrap {
+                aspect-ratio: 1 / 1;
+            }
+            .product-card-body {
+                padding: 10px 10px 12px;
+            }
+            .product-cat-tag {
+                font-size: 9.5px;
+                margin-bottom: 3px;
+            }
+            .product-card-title {
+                font-size: 13px;
+                line-height: 1.32;
+                margin-bottom: 6px;
+                min-height: 34px;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .product-price-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                margin-bottom: 8px;
+            }
+            .product-price {
+                font-size: 14px;
+            }
+            .product-stock-meta {
+                font-size: 10.5px;
+            }
+            .product-desc {
+                display: none;
             }
             .product-actions {
                 flex-direction: column;
+                gap: 6px;
+                margin-top: auto;
+            }
+            .btn-detail-produk,
+            .btn-wa-produk {
+                min-height: 44px;
+                padding: 8px 6px;
+                font-size: 11.5px;
             }
         }
     </style>

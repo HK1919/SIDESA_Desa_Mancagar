@@ -329,6 +329,21 @@
             padding-bottom: 16px;
             margin-bottom: 18px;
         }
+        .el-chip-row {
+            flex-wrap: wrap;
+            overflow-x: visible;
+            gap: 6px;
+            padding-bottom: 0;
+        }
+        .el-chip {
+            min-height: 44px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+        }
+        .el-search-form button {
+            min-width: 44px;
+            min-height: 44px;
+        }
         .el-grid {
             grid-template-columns: 1fr;
             gap: 18px;

@@ -34,6 +34,7 @@
                     <p class="sidesa-subpage-sub">Jadwal kegiatan kepemudaan, olahraga, sosial, dan pemberdayaan Karang Taruna Desa Mancagar.</p>
                 </div>
 
+                <div class="sidesa-agenda-list-grid">
                 @forelse ($agenda_karangtaruna as $item)
                     @php
                         $tgl = \Carbon\Carbon::parse($item->tanggal)->locale('id');
@@ -92,6 +93,7 @@
                         Belum ada agenda Karang Taruna yang dijadwalkan.
                     </div>
                 @endforelse
+                </div>
             </div>
 
             <aside class="col-lg-4">

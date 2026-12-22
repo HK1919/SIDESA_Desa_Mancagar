@@ -234,10 +234,18 @@
 
     @media (max-width: 575px) {
         .galeri-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .galeri-card {
+            border-radius: 10px;
+        }
+        .galeri-caption {
+            padding: 10px;
         }
         .galeri-lb-nav {
-            width: 38px;
+            width: 44px;
+            height: 44px;
             height: 38px;
             font-size: 18px;
         }

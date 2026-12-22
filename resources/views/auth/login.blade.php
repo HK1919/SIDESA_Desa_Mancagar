@@ -244,6 +244,34 @@
         color: #e2e8f0;
         line-height: 1.25;
     }
+
+    @media (max-width: 991px) {
+        .auth-mode-tab {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-text-btn {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .auth-row-util .form-check {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            gap: 8px;
+        }
+
+        .auth-row-util .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-top: 0;
+        }
+    }
 </style>
 @endpush
 

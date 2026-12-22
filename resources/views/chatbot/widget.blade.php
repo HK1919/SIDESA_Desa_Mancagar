@@ -426,17 +426,22 @@
 
 @media (max-width: 991px) {
     .chatbot-widget {
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
     }
 
     .chatbot-toggle {
-        width: 48px;
-        height: 48px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .chatbot-toggle svg {
+        width: 20px;
+        height: 20px;
     }
 
     .chatbot-container {
-        bottom: 62px;
+        bottom: 58px;
     }
 }
 

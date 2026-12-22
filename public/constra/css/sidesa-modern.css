@@ -1022,11 +1022,36 @@ body {
 
 @media (max-width: 767px) {
     #facts-summary.sidesa-facts-band {
-        padding: 30px 0 !important;
+        padding: 20px 0 !important;
+    }
+
+    #facts-summary .facts-wrapper {
+        --bs-gutter-x: 10px;
+        --bs-gutter-y: 10px;
     }
 
     .sidesa-fact-item {
-        padding: 18px 12px;
+        padding: 13px 10px;
+        border-radius: 12px;
+    }
+
+    .sidesa-fact-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        border-radius: 10px;
+        margin: 0 auto 8px;
+    }
+
+    .sidesa-fact-num {
+        font-size: 1.45rem !important;
+        margin: 0 0 2px !important;
+    }
+
+    .sidesa-fact-label {
+        font-size: 10.5px !important;
+        letter-spacing: 0.04em;
+        line-height: 1.25 !important;
     }
 }
 
@@ -1376,7 +1401,8 @@ body {
 
 @media (max-width: 575px) {
     .sidesa-welcome-text {
-        text-align: left;
+        text-align: justify;
+        text-justify: inter-word;
     }
 }
 
@@ -1891,15 +1917,156 @@ body {
     border-top: 1px solid #f1f5f9;
 }
 
-@media (max-width: 767px) {
-    .sidesa-agenda-list-card {
+@media (min-width: 768px) and (max-width: 991px) {
+    .sidesa-agenda-list-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .sidesa-agenda-list-grid .sidesa-agenda-list-card {
+        margin-bottom: 0;
         flex-direction: column;
-        gap: 14px;
-        padding: 18px 18px;
+        gap: 12px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .sidesa-agenda-list-grid .sidesa-agenda-list-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .sidesa-agenda-list-grid .sidesa-news-readmore {
+        margin-top: auto;
+    }
+}
+
+@media (max-width: 767px) {
+    .sidesa-subpage-head {
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+    }
+
+    .sidesa-subpage-title {
+        font-size: 20px;
+        line-height: 1.28;
+    }
+
+    .sidesa-subpage-sub {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .sidesa-agenda-list-card {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 14px;
+        margin-bottom: 12px;
+    }
+
+    .sidesa-agenda-date-box {
+        width: 54px;
+        min-width: 54px;
+        padding: 8px 4px;
+        border-radius: 10px;
+    }
+
+    .sidesa-agenda-date-day {
+        font-size: 19px;
+        line-height: 1.1;
+    }
+
+    .sidesa-agenda-date-month,
+    .sidesa-agenda-date-year {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .sidesa-agenda-list-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sidesa-agenda-list-top {
+        margin-bottom: 4px;
+    }
+
+    .sidesa-agenda-list-title {
+        font-size: 15px;
+        line-height: 1.32;
+        margin: 0 0 6px;
+    }
+
+    .sidesa-agenda-list-meta {
+        font-size: 12px;
+        gap: 4px 10px;
+        margin-bottom: 6px;
+    }
+
+    .sidesa-agenda-list-acara {
+        font-size: 12.5px;
+        margin-bottom: 6px;
+    }
+
+    .sidesa-agenda-list-excerpt {
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin: 0 0 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sidesa-agenda-panel {
+        padding: 18px 14px !important;
+    }
+
+    .sidesa-agenda-head {
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .sidesa-agenda-tabs {
+        width: 100%;
+        display: flex;
+        gap: 6px;
+    }
+
+    .sidesa-agenda-tab {
+        flex: 1;
+        justify-content: center;
+        font-size: 12.5px;
+        padding: 8px 10px;
+        min-height: 40px;
+    }
+
+    .sidesa-agenda-row {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .sidesa-agenda-date {
+        width: 46px;
+        min-width: 46px;
+        padding: 6px 4px;
+    }
+
+    .sidesa-agenda-title {
+        font-size: 13.5px;
+        line-height: 1.32;
+    }
+
+    .sidesa-agenda-meta {
+        font-size: 11.5px;
     }
 
     .sidesa-agenda-detail-card {
-        padding: 24px 20px;
+        padding: 20px 16px;
     }
 
     .sidesa-agenda-info-grid {
@@ -2072,13 +2239,14 @@ body {
 
     #back-to-top,
     #back-to-top.affix {
-        right: 18px !important;
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 12px !important;
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     #back-to-top .btn.btn-primary {
         width: 44px !important;
         height: 44px !important;
+        opacity: 0.92;
     }
 }
 
@@ -2089,27 +2257,63 @@ body {
         display: none !important;
     }
 
-    #main-slide .carousel-item,
-    #main-slide .slider-content {
-        min-height: 340px;
+    #main-slide .carousel-item {
+        height: 410px;
+        min-height: 410px;
+        max-height: 420px;
+    }
+
+    #main-slide .sidesa-slide-bg {
+        background-position: center center;
+        background-size: cover;
     }
 
     #main-slide .slider-content {
-        padding: 32px 20px 54px;
+        width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 410px;
+        min-height: 410px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 20px 24px !important;
+        text-align: center !important;
+    }
+
+    #main-slide .sidesa-hero-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        text-align: center !important;
     }
 
     .sidesa-hero-eyebrow {
-        font-size: 11.5px;
-        margin-bottom: 8px;
+        font-size: 11px;
+        line-height: 1.45 !important;
+        letter-spacing: 0.08em;
+        margin: 0 auto 8px !important;
+        text-align: center !important;
+    }
+
+    #main-slide .slide-sub-title {
+        font-size: clamp(1.5rem, 6.2vw, 1.9rem) !important;
+        line-height: 1.2 !important;
+        margin: 0 auto 10px !important;
+        text-align: center !important;
     }
 
     .sidesa-hero-sub {
-        font-size: 14.5px;
+        font-size: 13.5px;
         line-height: 1.55;
+        margin: 0 auto !important;
+        max-width: 310px;
+        text-align: center !important;
     }
 
     #main-slide .carousel-indicators {
-        bottom: 16px;
+        bottom: 14px;
         margin-bottom: 0;
     }
 
@@ -2183,6 +2387,32 @@ body {
     main select,
     main textarea {
         font-size: 16px !important;
+        min-height: 44px;
+    }
+
+    #banner-area .breadcrumb a,
+    .banner-area .breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .sidesa-news-readmore,
+    .sidesa-agenda-more,
+    .sidesa-news-all-link,
+    .panduan-card-cta,
+    .kontak-btn {
+        display: inline-flex !important;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .sidesa-agenda-list-title a,
+    .berita-side-title {
+        display: inline-flex;
+        align-items: center;
         min-height: 44px;
     }
 
