@@ -585,33 +585,48 @@ class TampilanuserController extends Controller
         $waMessage = $this->buildWhatsappNotificationText($surat, $label, $kodeSurat);
         $waUrl = $this->buildWhatsappNotificationUrl($surat, $label, $kodeSurat, $waMessage);
 
-        $successMessage = "{$label} atas nama {$surat->nama} berhasil {$statusLabel}.";
-        $waAutoSent = false;
-
-        if ($targetStatus === 'Approve' && ! empty($surat->no_hp)) {
-            $waResult = app(WhatsAppOtpService::class)->sendMessage(
-                (string) $surat->no_hp,
-                $waMessage,
-                "Approval {$label} #{$surat->id}"
-            );
-
-            if ($waResult['sent'] ?? false) {
-                $waAutoSent = true;
-                $successMessage .= " Notifikasi WhatsApp otomatis terkirim ke {$surat->no_hp}.";
-            } elseif (($waResult['mode'] ?? '') === 'unconfigured') {
-                $successMessage .= " Pengiriman WA otomatis menunggu FONNTE_TOKEN di .env (silakan klik tombol WA di samping untuk kirim manual ke {$surat->no_hp}).";
-            } else {
-                $successMessage .= " Pengiriman WA otomatis gagal, gunakan tombol WA di samping untuk mengirim manual ke {$surat->no_hp}.";
-            }
-        }
+        $dispatch = $this->dispatchApprovalWhatsapp($surat, $targetStatus, $label, $waMessage);
+        $successMessage = "{$label} atas nama {$surat->nama} berhasil {$statusLabel}." . $dispatch['suffix'];
 
         return redirect()->route($redirectRoute)->with([
             'success' => $successMessage,
             'wa_url' => $waUrl,
             'wa_nama' => $surat->nama,
             'wa_status' => $targetStatus,
-            'wa_auto_sent' => $waAutoSent,
+            'wa_auto_sent' => $dispatch['auto_sent'],
         ]);
+    }
+
+    private function dispatchApprovalWhatsapp(Surat $surat, string $targetStatus, string $label, string $waMessage): array
+    {
+        if ($targetStatus !== 'Approve' || empty($surat->no_hp)) {
+            return ['auto_sent' => false, 'suffix' => ''];
+        }
+
+        $waResult = app(WhatsAppOtpService::class)->sendMessage(
+            (string) $surat->no_hp,
+            $waMessage,
+            "Approval {$label} #{$surat->id}"
+        );
+
+        if ($waResult['sent'] ?? false) {
+            return [
+                'auto_sent' => true,
+                'suffix' => " Notifikasi WhatsApp otomatis terkirim ke {$surat->no_hp}.",
+            ];
+        }
+
+        if (($waResult['mode'] ?? '') === 'unconfigured') {
+            return [
+                'auto_sent' => false,
+                'suffix' => " Pengiriman WA otomatis menunggu FONNTE_TOKEN di .env (silakan klik tombol WA di samping untuk kirim manual ke {$surat->no_hp}).",
+            ];
+        }
+
+        return [
+            'auto_sent' => false,
+            'suffix' => " Pengiriman WA otomatis gagal, gunakan tombol WA di samping untuk mengirim manual ke {$surat->no_hp}.",
+        ];
     }
 
     private function buildWhatsappNotificationUrl($surat, string $label, string $kodeSurat, ?string $message = null): ?string

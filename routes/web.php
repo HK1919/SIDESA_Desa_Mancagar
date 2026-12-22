@@ -96,6 +96,8 @@ Route::group(['middleware' => ['auth']], function () {
         ->name('warga.setup.verify-otp');
     Route::post('akun-warga/penyiapan/simpan-sandi', [WargaSetupController::class, 'completePasswordSetup'])
         ->name('warga.setup.password');
+    Route::post('akun-warga/penyiapan/batal', [WargaSetupController::class, 'cancel'])
+        ->name('warga.setup.cancel');
 
     Route::get('surat', [TampilanuserController::class, 'surat'])->name('surat');
     Route::post('store', [TampilanuserController::class, 'store'])->name('suratsimpan');

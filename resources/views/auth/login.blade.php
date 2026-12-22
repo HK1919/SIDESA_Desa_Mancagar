@@ -273,7 +273,7 @@
     <div class="auth-mode-tabs" role="tablist" aria-label="Pilih mode masuk">
         <button type="button" class="auth-mode-tab {{ $initialMode === 'warga' ? 'active' : '' }}"
                 data-auth-tab="warga" role="tab" aria-selected="{{ $initialMode === 'warga' ? 'true' : 'false' }}">
-            <i class="fa fa-id-card-o me-1" aria-hidden="true"></i> Warga Desa (NIK)
+            <i class="fa fa-user me-1" aria-hidden="true"></i> Warga Desa
         </button>
         <button type="button" class="auth-mode-tab {{ $initialMode === 'staff' ? 'active' : '' }}"
                 data-auth-tab="staff" role="tab" aria-selected="{{ $initialMode === 'staff' ? 'true' : 'false' }}">

@@ -184,7 +184,8 @@
             margin-bottom: 10px;
         }
 
-        .sidesa-auth-back a {
+        .sidesa-auth-back a,
+        .sidesa-auth-back button {
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -192,10 +193,15 @@
             font-weight: 600;
             color: var(--sidesa-muted);
             text-decoration: none;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
             transition: color 0.16s ease;
         }
 
-        .sidesa-auth-back a:hover {
+        .sidesa-auth-back a:hover,
+        .sidesa-auth-back button:hover {
             color: var(--sidesa-navy);
         }
 
@@ -386,7 +392,7 @@
 <body class="sidesa-auth-page">
     <main class="sidesa-auth-shell">
         <div class="sidesa-auth-visual">
-            <a href="/" class="sidesa-auth-visual-brand">
+            <a href="/" class="sidesa-auth-visual-brand" data-auth-home-link>
                 <img src="{{ asset('site-assets/logoman.png') }}" alt="Logo Desa Mancagar">
                 <div>
                     <div class="sidesa-auth-brand-name">SIDESA DESA MANCAGAR</div>
@@ -408,7 +414,7 @@
 
         <div class="sidesa-auth-form-col">
             <div class="sidesa-auth-mobile-brand">
-                <a href="/">
+                <a href="/" data-auth-home-link>
                     <img src="{{ asset('site-assets/logoman.png') }}" alt="Logo Desa Mancagar">
                 </a>
                 <p class="sidesa-auth-mobile-title">SIDESA DESA MANCAGAR</p>
@@ -417,7 +423,11 @@
 
             <div class="sidesa-auth-card">
                 <div class="sidesa-auth-back">
-                    <a href="/"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
+                    @hasSection('back_link')
+                        @yield('back_link')
+                    @else
+                        <a href="/"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
+                    @endif
                 </div>
                 @yield('content')
             </div>

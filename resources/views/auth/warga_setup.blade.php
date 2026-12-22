@@ -6,6 +6,15 @@
 @section('visual_subtitle', 'Verifikasi 1 nomor WhatsApp aktif dan buat kata sandi pribadi baru agar akun Anda terlindungi dari penyalahgunaan KTP serta mudah dipulihkan kapan saja.')
 @section('mobile_subtitle', 'Penyiapan Keamanan Akun Warga')
 
+@section('back_link')
+    <form id="formCancelWargaSetup" action="{{ route('warga.setup.cancel') }}" method="POST" class="d-inline">
+        @csrf
+        <button type="submit">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> Batalkan &amp; Kembali ke Beranda
+        </button>
+    </form>
+@endsection
+
 @push('styles')
 <style>
     .setup-step-box {
@@ -46,7 +55,7 @@
 @section('content')
     <h2 class="card-title">Penyiapan Akun Warga</h2>
     <p class="sidesa-auth-subtitle">
-        Halo <strong>{{ $user->name }}</strong> (NIK: {{ $user->nik }}). Selesaikan 2 langkah singkat berikut sebelum masuk ke layanan surat.
+        Halo <strong>{{ $user->name }}</strong>, silakan lengkapi dua langkah pengamanan akun berikut sebelum mengakses layanan surat daring.
     </p>
 
     @if ($errors->any())
@@ -147,7 +156,7 @@
         <form action="{{ route('logout') }}" method="POST" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-link btn-sm text-muted text-decoration-none">
-                <i class="fa fa-sign-out me-1"></i> Keluar dari akun ini
+                <i class="fa fa-exchange me-1" aria-hidden="true"></i> Masuk dengan akun lain
             </button>
         </form>
     </div>
@@ -156,6 +165,16 @@
 @push('script')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    var cancelForm = document.getElementById('formCancelWargaSetup');
+    if (cancelForm) {
+        document.querySelectorAll('[data-auth-home-link]').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                cancelForm.submit();
+            });
+        });
+    }
+
     var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     var setupAlert = document.getElementById('setupAlert');
     var inputHp = document.getElementById('setupNoHp');

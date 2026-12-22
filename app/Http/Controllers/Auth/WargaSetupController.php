@@ -181,4 +181,13 @@ class WargaSetupController extends Controller
         return redirect()->route('surat')
             ->with('status', 'Akun warga berhasil diamankan! Nomor WhatsApp terverifikasi dan kata sandi pribadi baru sudah aktif.');
     }
+
+    public function cancel(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
+    }
 }
