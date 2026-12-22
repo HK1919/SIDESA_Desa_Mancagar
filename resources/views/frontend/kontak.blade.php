@@ -297,7 +297,7 @@
                     </div>
                     <iframe
                         class="kontak-map-frame"
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7919.89585120423!2d108.58955445!3d-7.015407049999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f12f5b455026f%3A0xf3690d634fbc2c2d!2sMancagar%2C%20Kec.%20Lebakwangi%2C%20Kabupaten%20Kuningan%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1716710325284!5m2!1sid!2sid"
+                        src="https://maps.google.com/maps?q=Desa%20Mancagar%2C%20Kec.%20Lebakwangi%2C%20Kabupaten%20Kuningan%2C%20Jawa%20Barat&t=&z=15&ie=UTF8&iwloc=&output=embed"
                         loading="lazy"
                         allowfullscreen
                         referrerpolicy="no-referrer-when-downgrade"
