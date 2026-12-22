@@ -599,14 +599,15 @@ class TampilanuserController extends Controller
 
     private function dispatchApprovalWhatsapp(Surat $surat, string $targetStatus, string $label, string $waMessage): array
     {
-        if ($targetStatus !== 'Approve' || empty($surat->no_hp)) {
+        if (! in_array($targetStatus, ['Approve', 'Cancel'], true) || empty($surat->no_hp)) {
             return ['auto_sent' => false, 'suffix' => ''];
         }
 
+        $context = $targetStatus === 'Approve' ? "Approval {$label} #{$surat->id}" : "Penolakan {$label} #{$surat->id}";
         $waResult = app(WhatsAppOtpService::class)->sendMessage(
             (string) $surat->no_hp,
             $waMessage,
-            "Approval {$label} #{$surat->id}"
+            $context
         );
 
         if ($waResult['sent'] ?? false) {
@@ -619,13 +620,16 @@ class TampilanuserController extends Controller
         if (($waResult['mode'] ?? '') === 'unconfigured') {
             return [
                 'auto_sent' => false,
-                'suffix' => " Pengiriman WA otomatis menunggu FONNTE_TOKEN di .env (silakan klik tombol WA di samping untuk kirim manual ke {$surat->no_hp}).",
+                'suffix' => " Pengiriman WA otomatis menunggu FONNTE_TOKEN di .env.",
             ];
         }
 
+        $reason = trim((string) ($waResult['error'] ?? ''));
+        $reasonText = $reason !== '' ? " ({$reason})" : '';
+
         return [
             'auto_sent' => false,
-            'suffix' => " Pengiriman WA otomatis gagal, gunakan tombol WA di samping untuk mengirim manual ke {$surat->no_hp}.",
+            'suffix' => " Pengiriman WA otomatis gagal{$reasonText}, silakan cek koneksi device di Fonnte atau kirim manual ke {$surat->no_hp}.",
         ];
     }
 
@@ -663,105 +667,63 @@ class TampilanuserController extends Controller
         $nomorLengkap = "{$kodeSurat}/{$noUrut}/{$blnRom}/" . $tglBuat->format('Y');
 
         $nama = trim((string) ($surat->nama ?: 'Warga Desa Mancagar'));
-        $nik = trim((string) ($surat->nik ?? ''));
-        $sapaanIdentitas = $nik !== '' ? "{$nama} ({$nik})" : $nama;
         $perihal = trim((string) ($surat->permohonan ?: '-'));
         $catatan = trim((string) ($surat->catatan_admin ?? ''));
         $portalUrl = url('/');
 
         if ($surat->status === 'Approve') {
-            $pantun = match ($kodeSurat) {
-                '510' => [
-                    '_Pagi hari menanam padi,_',
-                    '_Hasil panen dibawa pulang;_',
-                    '_Surat usaha kini telah jadi,_',
-                    '_Semoga rezeki makin berkembang._',
-                ],
-                '470' => [
-                    '_Jalan pagi ke Balai Desa,_',
-                    '_Langit Kuningan tampak cerah;_',
-                    '_Surat domisili sudah tersedia,_',
-                    '_Bisa diunduh langsung dari rumah._',
-                ],
-                default => [
-                    '_Pergi ke sawah di pagi cerah,_',
-                    '_Angin sepoi menyapa desa;_',
-                    '_Surat keterangan telah disahkan,_',
-                    '_Semoga urusan lancar sentosa._',
-                ],
-            };
-
-            $lines = array_merge(
-                [
-                    '*SIDESA DESA MANCAGAR*',
-                    "*{$label} telah disetujui*",
-                    '',
-                ],
-                $pantun,
-                [
-                    '',
-                    "Yth. Bapak/Ibu {$sapaanIdentitas},",
-                    '',
-                    "{$label} Nomor {$nomorLengkap} untuk keperluan \"{$perihal}\" telah DISETUJUI dan resmi terbit.",
-                ]
-            );
+            $lines = [
+                '*SIDESA Desa Mancagar*',
+                '',
+                "Yth. Bapak/Ibu {$nama},",
+                '',
+                "Kabar baik, pengajuan *{$label}* Anda (No. {$nomorLengkap}) untuk keperluan \"{$perihal}\" telah *disetujui*.",
+            ];
 
             if ($catatan !== '') {
                 $lines[] = "Catatan Admin: {$catatan}";
             }
 
             $lines[] = '';
-            $lines[] = 'Surat keterangan dapat DICETAK MANDIRI: masuk ke SIDESA > menu Pelayanan Surat > tab Riwayat & Unduh Surat Saya > tombol Unduh PDF Resmi. Disarankan mencetak dengan printer BERWARNA agar stempel resmi desa dan kode QR verifikasi terbaca jelas saat dipindai.';
-            $lines[] = 'Bila memerlukan bantuan pencetakan langsung, silakan datang ke Kantor Balai Desa Mancagar pada jam kerja (Senin-Jumat, 08.00-15.00 WIB).';
-            $lines[] = '';
-            $lines[] = 'Hormat kami,';
-            $lines[] = 'Pemerintah Desa Mancagar';
-            $lines[] = 'Kecamatan Lebakwangi, Kabupaten Kuningan';
+            $lines[] = 'Surat resmi berstempel dan QR verifikasi sudah dapat diunduh serta dicetak mandiri melalui portal SIDESA (menu *Pelayanan Surat* -> *Riwayat & Unduh Surat*).';
             $lines[] = '';
             $lines[] = 'Buka SIDESA: ' . $portalUrl;
             $lines[] = '';
-            $lines[] = '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._';
+            $lines[] = 'Terima kasih,';
+            $lines[] = 'Pemerintah Desa Mancagar';
         } elseif ($surat->status === 'Cancel') {
-            $alasan = $catatan !== '' ? $catatan : 'Data atau keterangan pengajuan belum sesuai / perlu dilengkapi.';
+            $alasan = $catatan !== '' ? $catatan : 'Data atau keterangan pengajuan perlu dilengkapi kembali.';
             $lines = [
-                '*SIDESA DESA MANCAGAR*',
-                "*Pengajuan {$label} perlu diperbaiki*",
+                '*SIDESA Desa Mancagar*',
                 '',
-                "Yth. Bapak/Ibu {$sapaanIdentitas},",
+                "Yth. Bapak/Ibu {$nama},",
                 '',
-                "Mohon maaf, pengajuan {$label} untuk keperluan \"{$perihal}\" saat ini BELUM DAPAT DISETUJUI.",
-                "Alasan / Catatan: {$alasan}",
+                "Mohon maaf, pengajuan *{$label}* Anda untuk keperluan \"{$perihal}\" belum dapat kami setujui saat ini.",
+                "Catatan: {$alasan}",
                 '',
-                'Silakan perbaiki atau lengkapi data lalu ajukan kembali melalui portal SIDESA, atau konfirmasi ke Kasi Pelayanan Balai Desa Mancagar pada jam kerja.',
-                '',
-                'Hormat kami,',
-                'Pemerintah Desa Mancagar',
-                'Kecamatan Lebakwangi, Kabupaten Kuningan',
+                'Silakan perbaiki data lalu ajukan kembali melalui portal SIDESA, atau hubungi Kantor Balai Desa Mancagar pada jam kerja (Senin-Jumat, 08.00-15.00 WIB).',
                 '',
                 'Buka SIDESA: ' . $portalUrl,
                 '',
-                '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._',
+                'Terima kasih,',
+                'Pemerintah Desa Mancagar',
             ];
         } else {
             $lines = [
-                '*SIDESA DESA MANCAGAR*',
-                "*Status {$label}: Menunggu Peninjauan*",
+                '*SIDESA Desa Mancagar*',
                 '',
-                "Yth. Bapak/Ibu {$sapaanIdentitas},",
+                "Yth. Bapak/Ibu {$nama},",
                 '',
-                "Pengajuan {$label} untuk keperluan \"{$perihal}\" saat ini berstatus MENUNGGU PENINJAUAN oleh perangkat desa.",
+                "Pengajuan *{$label}* Anda untuk keperluan \"{$perihal}\" saat ini sedang *menunggu peninjauan* perangkat desa.",
             ];
             if ($catatan !== '') {
                 $lines[] = "Catatan: {$catatan}";
             }
             $lines[] = '';
-            $lines[] = 'Kami akan mengirimkan pemberitahuan kembali segera setelah proses verifikasi selesai.';
+            $lines[] = 'Kami akan segera mengabarkan kembali setelah peninjauan selesai.';
             $lines[] = '';
-            $lines[] = 'Hormat kami,';
+            $lines[] = 'Terima kasih,';
             $lines[] = 'Pemerintah Desa Mancagar';
-            $lines[] = 'Kecamatan Lebakwangi, Kabupaten Kuningan';
-            $lines[] = '';
-            $lines[] = '_Pesan ini dikirim otomatis oleh SIDESA Desa Mancagar. Pertanyaan dapat disampaikan ke Kasi Pelayanan Balai Desa pada jam kerja._';
         }
 
         return implode("\n", $lines);

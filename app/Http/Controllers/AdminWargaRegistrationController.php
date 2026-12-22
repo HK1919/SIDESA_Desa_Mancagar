@@ -6,6 +6,7 @@ use App\Models\Penduduk;
 use App\Models\Surat;
 use App\Models\User;
 use App\Models\WargaRegistration;
+use App\Services\WhatsAppOtpService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,15 +78,28 @@ class AdminWargaRegistrationController extends Controller
 
         Cache::forget('homepage.summary.v1');
 
-        $waUrl = $this->buildWaUrl(
-            $reg->no_hp,
-            "Yth. Bapak/Ibu {$reg->nama_lengkap},\n\nPengajuan pendataan warga Anda pada portal SIDESA Desa Mancagar telah *DISETUJUI & DIVERIFIKASI*.\n\nAnda kini dapat langsung masuk di halaman Login (Tab Warga Desa) menggunakan:\nNIK : {$reg->nik}\nSandi Awal : {$defaultPass}\n\nSetelah masuk, Anda dapat mengajukan layanan surat dan mengganti kata sandi pribadi pada tab Ubah Kata Sandi.\n\nTerima kasih.\nPemerintah Desa Mancagar"
-        );
+        $waMessage = "*SIDESA Desa Mancagar*\n\n"
+            . "Yth. Bapak/Ibu {$reg->nama_lengkap},\n\n"
+            . "Kabar baik, pengajuan pendataan warga Anda telah *disetujui*. Anda kini dapat masuk ke portal SIDESA (Tab *Warga Desa*) menggunakan:\n"
+            . "NIK: {$reg->nik}\n"
+            . "Sandi Awal: {$defaultPass}\n\n"
+            . "Buka SIDESA: " . url('/login') . "\n\n"
+            . "Terima kasih,\nPemerintah Desa Mancagar";
+
+        $waResult = ! empty($reg->no_hp)
+            ? app(WhatsAppOtpService::class)->sendMessage((string) $reg->no_hp, $waMessage, "Approval Warga #{$reg->id}")
+            : ['sent' => false];
+        $autoSent = (bool) ($waResult['sent'] ?? false);
+        $waUrl = $this->buildWaUrl($reg->no_hp, $waMessage);
+        $suffix = $autoSent
+            ? " Notifikasi WhatsApp otomatis terkirim ke {$reg->no_hp}."
+            : (! empty($reg->no_hp) ? " Pengiriman WA otomatis gagal, silakan cek koneksi device Fonnte." : '');
 
         return redirect()->route('admin.warga-registrations.index')->with([
-            'success' => "Data warga {$reg->nama_lengkap} (NIK {$reg->nik}) berhasil diverifikasi dan masuk ke Data Penduduk Desa Mancagar.",
+            'success' => "Data warga {$reg->nama_lengkap} (NIK {$reg->nik}) berhasil diverifikasi dan masuk ke Data Penduduk Desa Mancagar.{$suffix}",
             'wa_url' => $waUrl,
             'wa_nama' => $reg->nama_lengkap,
+            'wa_auto_sent' => $autoSent,
         ]);
     }
 
@@ -103,15 +117,27 @@ class AdminWargaRegistrationController extends Controller
         $reg->reviewed_at = Carbon::now();
         $reg->save();
 
-        $waUrl = $this->buildWaUrl(
-            $reg->no_hp,
-            "Yth. Bapak/Ibu {$reg->nama_lengkap},\n\nMohon maaf, pengajuan pendataan warga Anda pada portal SIDESA Desa Mancagar saat ini *BELUM DAPAT DISETUJUI*.\n\nAlasan : {$alasan}\n\nSilakan hubungi Kasi Pelayanan Kantor Balai Desa Mancagar dengan membawa KTP/KK asli untuk konfirmasi lebih lanjut.\n\nTerima kasih.\nPemerintah Desa Mancagar"
-        );
+        $waMessage = "*SIDESA Desa Mancagar*\n\n"
+            . "Yth. Bapak/Ibu {$reg->nama_lengkap},\n\n"
+            . "Mohon maaf, pengajuan pendataan warga Anda belum dapat kami setujui saat ini.\n"
+            . "Catatan: {$alasan}\n\n"
+            . "Silakan konfirmasi ke Kantor Balai Desa Mancagar pada jam kerja (Senin-Jumat, 08.00-15.00 WIB) dengan membawa KTP/KK asli.\n\n"
+            . "Terima kasih,\nPemerintah Desa Mancagar";
+
+        $waResult = ! empty($reg->no_hp)
+            ? app(WhatsAppOtpService::class)->sendMessage((string) $reg->no_hp, $waMessage, "Penolakan Warga #{$reg->id}")
+            : ['sent' => false];
+        $autoSent = (bool) ($waResult['sent'] ?? false);
+        $waUrl = $this->buildWaUrl($reg->no_hp, $waMessage);
+        $suffix = $autoSent
+            ? " Notifikasi WhatsApp otomatis terkirim ke {$reg->no_hp}."
+            : (! empty($reg->no_hp) ? " Pengiriman WA otomatis gagal, silakan cek koneksi device Fonnte." : '');
 
         return redirect()->route('admin.warga-registrations.index')->with([
-            'success' => "Pengajuan warga {$reg->nama_lengkap} telah ditolak.",
+            'success' => "Pengajuan warga {$reg->nama_lengkap} telah ditolak.{$suffix}",
             'wa_url' => $waUrl,
             'wa_nama' => $reg->nama_lengkap,
+            'wa_auto_sent' => $autoSent,
         ]);
     }
 

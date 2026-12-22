@@ -11,9 +11,13 @@
             <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
         </div>
         <div class="d-flex align-items-center gap-2">
-            @if(session('wa_url'))
+            @if(session('wa_auto_sent'))
+                <span class="badge text-bg-success px-2 py-2">
+                    <i class="fab fa-whatsapp me-1"></i> Terkirim Otomatis ke WA
+                </span>
+            @elseif(session('wa_url'))
                 <a href="{{ session('wa_url') }}" target="_blank" rel="noopener" class="btn btn-sm btn-success fw-semibold">
-                    <i class="fab fa-whatsapp me-1"></i> Kabari {{ session('wa_nama') }} via WA
+                    <i class="fab fa-whatsapp me-1"></i> Kirim Manual ke {{ session('wa_nama') }}
                 </a>
             @endif
             <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Tutup"></button>

@@ -48,7 +48,7 @@ class WhatsAppOtpService
 
         if ($token !== '') {
             try {
-                $response = Http::timeout(10)
+                $response = Http::timeout(15)
                     ->withHeaders([
                         'Authorization' => $token,
                     ])

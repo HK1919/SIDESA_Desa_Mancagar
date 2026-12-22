@@ -13,18 +13,15 @@
             <div>
                 <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
             </div>
-            @if(session('wa_url'))
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    @if(session('wa_auto_sent'))
-                        <span class="badge text-bg-success px-2 py-2">
-                            <i class="fab fa-whatsapp me-1"></i> Terkirim Otomatis
-                        </span>
-                    @endif
-                    <a href="{{ session('wa_url') }}" target="_blank" rel="noopener" class="btn btn-sm btn-light fw-bold" style="color: #15803d; border: 1px solid #86efac;">
-                        <i class="fab fa-whatsapp me-1" style="font-size: 15px;"></i>
-                        {{ session('wa_auto_sent') ? 'Buka WA Web' : 'Kirim Notifikasi WA ke ' . session('wa_nama', 'Pemohon') }}
-                    </a>
-                </div>
+            @if(session('wa_auto_sent'))
+                <span class="badge text-bg-success px-2 py-2">
+                    <i class="fab fa-whatsapp me-1"></i> Terkirim Otomatis ke WA
+                </span>
+            @elseif(session('wa_url'))
+                <a href="{{ session('wa_url') }}" target="_blank" rel="noopener" class="btn btn-sm btn-light fw-bold" style="color: #15803d; border: 1px solid #86efac;">
+                    <i class="fab fa-whatsapp me-1" style="font-size: 15px;"></i>
+                    Kirim Manual ke {{ session('wa_nama', 'Pemohon') }}
+                </a>
             @endif
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
